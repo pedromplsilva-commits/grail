@@ -1,0 +1,101 @@
+{
+  "note": "Operator match decisions (rung 4). Permanent by design: an alias is keyed on print run PLUS set id, and there is no migration path. Edit by hand only if you are certain.",
+  "aliases": [
+    {
+      "fragment": "Abyss Eye",
+      "printRun": "JA",
+      "setId": "M5",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Booster Abyss Eye - Versão Japonesa",
+      "at": "2026-09-30T14:10:12.543Z"
+    },
+    {
+      "fragment": "Anciet Roar",
+      "printRun": "JA",
+      "setId": "SV4K",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Anciet Roar - Versão Japonesa",
+      "at": "2026-09-30T14:21:11.089Z"
+    },
+    {
+      "fragment": "Battle Partners",
+      "printRun": "JA",
+      "setId": "SV9",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Battle Partners - Versão Japonesa",
+      "at": "2026-09-30T14:21:11.364Z"
+    },
+    {
+      "fragment": "Cyber Judge",
+      "printRun": "JA",
+      "setId": "SV5M",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Cyber Judge - Versão Japonesa",
+      "at": "2026-09-30T14:21:11.643Z"
+    },
+    {
+      "fragment": "Glory of Team Rocket",
+      "printRun": "JA",
+      "setId": "SV10",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Glory of Team Rocket - Versão Japonesa",
+      "at": "2026-09-30T14:21:11.959Z"
+    },
+    {
+      "fragment": "Mega Brave",
+      "printRun": "JA",
+      "setId": "M1L",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Mega Brave  - Versão Japonesa",
+      "at": "2026-09-30T14:21:12.229Z"
+    },
+    {
+      "fragment": "Mega Symphonia",
+      "printRun": "JA",
+      "setId": "M1S",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Mega Symphonia - Versão Japonesa",
+      "at": "2026-09-30T14:21:12.508Z"
+    },
+    {
+      "fragment": "Night Wanderer",
+      "printRun": "JA",
+      "setId": "SV6a",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Night Wanderer - Versão Japonesa",
+      "at": "2026-09-30T14:21:12.832Z"
+    },
+    {
+      "fragment": "Nihil Zero",
+      "printRun": "JA",
+      "setId": "M3",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Nihil Zero Pack - Versão Japonesa",
+      "at": "2026-09-30T14:21:13.096Z"
+    },
+    {
+      "fragment": "Ninja Spinner",
+      "printRun": "JA",
+      "setId": "M4",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Ninja Spinner Pack - Versão Japonesa",
+      "at": "2026-09-30T14:21:13.367Z"
+    },
+    {
+      "fragment": "Raging Surf",
+      "printRun": "JA",
+      "setId": "SV3a",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Raging Surf Pack - Versão Japonesa",
+      "at": "2026-09-30T14:21:13.648Z"
+    },
+    {
+      "fragment": "Stellar Miracle",
+      "printRun": "JA",
+      "setId": "SV7",
+      "source": "operator",
+      "observedTitle": "Pokémon - Cartas TCG Stellar Miracle - Versão Japonesa",
+      "at": "2026-09-30T14:21:13.921Z"
+    }
+  ]
+}

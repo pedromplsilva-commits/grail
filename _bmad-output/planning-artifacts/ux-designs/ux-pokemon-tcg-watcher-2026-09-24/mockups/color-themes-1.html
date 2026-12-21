@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokemon TCG Watcher — Colour Theme Explorations 1</title>
+<style>
+/* =======================================================================
+   POKEMON TCG WATCHER — COLOUR THEME EXPLORATIONS, ROUND 1
+   Design direction (locked): "calm base, loud exception".
+   The browse feed is calm, light, airy, low density, pastel per-item tints,
+   large radii, near-black as the only high-contrast accent.
+   NEW / BACK IN STOCK items are the loud exception and must shout.
+
+   The page chrome below is deliberately NEUTRAL GREY so it does not bias
+   perception of any palette. Do not lift the page chrome colours.
+
+   Every variation documents its full token set in a comment block directly
+   above its CSS scope, so hexes can be lifted straight into code.
+   ======================================================================= */
+
+/* ---------- NEUTRAL PAGE CHROME (not part of any theme) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#8B8B8D;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:#F3F3F3;
+  -webkit-font-smoothing:antialiased;
+  padding:28px 20px 64px;
+}
+.wrap{max-width:880px;margin:0 auto}
+.masthead{border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:18px;margin-bottom:26px}
+.masthead h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em;font-weight:800}
+.masthead p{margin:0 0 4px;font-size:12.5px;line-height:1.55;color:#EAEAEA;max-width:70ch}
+.masthead .note{color:#2A2A2A;background:#D8D8D8;display:inline-block;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;margin-top:10px;letter-spacing:.02em}
+
+.variation{margin:0 0 42px;padding:18px 18px 22px;background:#7F7F81;border:1px solid rgba(255,255,255,.22);border-radius:14px}
+.vhead{margin-bottom:16px}
+.vhead h2{margin:0 0 4px;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#FFFFFF}
+.vhead .reg{margin:0;font-size:12.5px;line-height:1.5;color:#EDEDED;font-style:italic;max-width:68ch}
+.vhead .mech{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:#DCDCDC;max-width:68ch}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.modes{grid-template-columns:1fr}}
+.mode{min-width:0}
+.modelabel{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:6px 9px;border-radius:5px;margin-bottom:10px;display:block}
+.modelabel.lt{background:#E4E4E4;color:#1F1F1F}
+.modelabel.dk{background:#3A3A3C;color:#F0D68A;border:1px dashed #8A7E52}
+
+/* ---------- TOKEN CHIPS (neutral chrome) ---------- */
+.tokens{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.chip{background:#E9E9E9;border-radius:7px;padding:5px 6px 6px;min-width:0}
+.chip i{display:block;height:24px;border-radius:5px;border:1px solid rgba(0,0,0,.22);margin-bottom:4px}
+.chip b{display:block;font-size:9px;font-weight:700;color:#232323;letter-spacing:.005em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;color:#5A5A5A;margin-top:1px}
+.chip.wide{grid-column:span 2}
+
+/* ---------- THE UI SNIPPET (themed via CSS vars) ---------- */
+.phone{
+  background:var(--page);
+  border-radius:24px;
+  padding:16px 14px 14px;
+  border:1px solid rgba(0,0,0,.18);
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+}
+.gh{
+  font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gh);margin:2px 0 10px;
+}
+.gh + .item{margin-top:0}
+.gh.second{margin-top:18px}
+
+.item{
+  background:var(--card);
+  border-radius:22px;
+  padding:12px;
+  margin-bottom:9px;
+}
+.item.ta{background:var(--tA)}
+.item.tb{background:var(--tB)}
+.item.tc{background:var(--tC)}
+.row{display:flex;align-items:center;gap:11px}
+
+/* stand-in for product photography: CSS shapes only, no images */
+.ph{
+  width:54px;height:54px;flex:0 0 54px;border-radius:17px;
+  background:rgba(0,0,0,.07);position:relative;overflow:hidden;
+}
+.ph span{position:absolute;left:11px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--act);opacity:.16}
+.ph em{position:absolute;left:10px;bottom:10px;width:34px;height:7px;border-radius:4px;background:var(--act);opacity:.11}
+
+.txt{flex:1 1 auto;min-width:0}
+.txt h4{
+  margin:0 0 5px;font-size:12.5px;line-height:1.28;font-weight:750;
+  letter-spacing:-.01em;color:var(--h);
+}
+.st{margin:0;font-size:10px;font-weight:600;color:var(--m);display:flex;align-items:center;gap:5px}
+.d{width:6px;height:6px;border-radius:50%;display:inline-block;flex:0 0 6px}
+.d.ok{background:var(--ok)}
+.d.gone{background:var(--gone)}
+.st.ok{color:var(--ok)}
+
+.tail{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+.pr{
+  font-size:10.5px;font-weight:600;color:var(--b);
+  background:var(--pc);padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.cta{
+  width:34px;height:34px;border-radius:50%;background:var(--act);color:var(--actT);
+  display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;font-weight:700;
+}
+
+/* ---------- THE LOUD EXCEPTION ---------- */
+.item.loud{
+  background:var(--loud);
+  box-shadow:0 10px 22px rgba(0,0,0,.28);
+  padding:11px 12px 12px;
+  margin:14px 0 14px;
+}
+.item.loud .txt h4{color:var(--loudT);font-weight:800}
+.item.loud .st{color:var(--loudT);opacity:.86}
+.item.loud .ph{background:rgba(255,255,255,.20)}
+.item.loud .ph span{background:var(--loudT);opacity:.55}
+.item.loud .ph em{background:var(--loudT);opacity:.40}
+.item.loud .pr{background:transparent;border:1px solid var(--loudT);color:var(--loudT);opacity:.95}
+.item.loud .cta{background:var(--loudT);color:var(--loud)}
+.badge{
+  display:inline-block;background:var(--badge);color:var(--badgeT);
+  font-size:9.5px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;margin-bottom:9px;
+}
+.item.loud .d.ok{background:var(--loudT)}
+
+.disc{margin:14px 2px 10px;font-size:9.5px;color:var(--disc);letter-spacing:.01em}
+.nav{
+  display:flex;gap:7px;align-items:center;justify-content:center;
+  background:var(--card);border-radius:999px;padding:7px;margin-top:4px;
+}
+.np{width:26px;height:26px;border-radius:50%;background:var(--act);opacity:.13}
+.np.on{opacity:1}
+.np.on::after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--actT);margin:9px}
+
+/* =======================================================================
+   VARIATION 1 — "SUNDAY COLLECTOR"    (soft collector-warm)
+   LIGHT
+     surface.page        #F6F1E9      alert.loudSurface  #E24E1B
+     surface.card        #FFFDF8      alert.loudText     #FFF6EE
+     surface.cardTintA   #EFE6D8      alert.badge        #FFD166
+     surface.cardTintB   #E7EDE2      group.header       #6B6156
+     surface.cardTintC   #F3E3E0      disclosure.text    #A2988A
+     accent.action       #1E1B16      stock.available    #2E7D4F
+     text.heading        #221E18      stock.gone         #B0A698
+     text.body           #4A4339
+     text.muted          #8C8275
+     price.container     #E9E1D2
+   DARK (exploratory)
+     surface.page        #16130F      alert.loudSurface  #F2622B
+     surface.card        #201C17      alert.loudText     #1A0B04
+     surface.cardTintA   #2A2419      alert.badge        #FFD166
+     surface.cardTintB   #1F2A22      group.header       #9E9283
+     surface.cardTintC   #2E211F      disclosure.text    #736A5D
+     accent.action       #F5EFE4      stock.available    #56C08A
+     text.heading        #F7F1E6      stock.gone         #6E6459
+     text.body           #D3C9B9
+     text.muted          #8C8172
+     price.container     #2C261D
+   ======================================================================= */
+.v1.light{--page:#F6F1E9;--card:#FFFDF8;--tA:#EFE6D8;--tB:#E7EDE2;--tC:#F3E3E0;
+  --act:#1E1B16;--actT:#FFFDF8;--h:#221E18;--b:#4A4339;--m:#8C8275;--pc:#E9E1D2;
+  --loud:#E24E1B;--loudT:#FFF6EE;--badge:#FFD166;--badgeT:#3A1A06;
+  --gh:#6B6156;--disc:#A2988A;--ok:#2E7D4F;--gone:#B0A698;}
+.v1.dark{--page:#16130F;--card:#201C17;--tA:#2A2419;--tB:#1F2A22;--tC:#2E211F;
+  --act:#F5EFE4;--actT:#1A1610;--h:#F7F1E6;--b:#D3C9B9;--m:#8C8172;--pc:#2C261D;
+  --loud:#F2622B;--loudT:#1A0B04;--badge:#FFD166;--badgeT:#3A1A06;
+  --gh:#9E9283;--disc:#736A5D;--ok:#56C08A;--gone:#6E6459;}
+
+/* =======================================================================
+   VARIATION 2 — "CLINIC"    (cool clinical precision)
+   LIGHT
+     surface.page        #F2F5F7      alert.loudSurface  #0B3BEA
+     surface.card        #FFFFFF      alert.loudText     #F4F8FF
+     surface.cardTintA   #E6EEF2      alert.badge        #00E5C4
+     surface.cardTintB   #E8EEEA      group.header       #5D6A72
+     surface.cardTintC   #EDEBF3      disclosure.text    #9BA6AC
+     accent.action       #0F1416      stock.available    #00A37A
+     text.heading        #10171A      stock.gone         #A9B4BA
+     text.body           #3C4750
+     text.muted          #8B979E
+     price.container     #E4EAEE
+   DARK (exploratory)
+     surface.page        #0A0E11      alert.loudSurface  #2F6BFF
+     surface.card        #121821      alert.loudText     #04102E
+     surface.cardTintA   #14202B      alert.badge        #00E5C4
+     surface.cardTintB   #16211E      group.header       #7B8B95
+     surface.cardTintC   #1B1A29      disclosure.text    #5A6870
+     accent.action       #E8F1F5      stock.available    #2BD79E
+     text.heading        #EDF4F7      stock.gone         #59676F
+     text.body           #AEBEC7
+     text.muted          #6C7C86
+     price.container     #1A2430
+   ======================================================================= */
+.v2.light{--page:#F2F5F7;--card:#FFFFFF;--tA:#E6EEF2;--tB:#E8EEEA;--tC:#EDEBF3;
+  --act:#0F1416;--actT:#FFFFFF;--h:#10171A;--b:#3C4750;--m:#8B979E;--pc:#E4EAEE;
+  --loud:#0B3BEA;--loudT:#F4F8FF;--badge:#00E5C4;--badgeT:#00231C;
+  --gh:#5D6A72;--disc:#9BA6AC;--ok:#00A37A;--gone:#A9B4BA;}
+.v2.dark{--page:#0A0E11;--card:#121821;--tA:#14202B;--tB:#16211E;--tC:#1B1A29;
+  --act:#E8F1F5;--actT:#0A0E11;--h:#EDF4F7;--b:#AEBEC7;--m:#6C7C86;--pc:#1A2430;
+  --loud:#2F6BFF;--loudT:#04102E;--badge:#00E5C4;--badgeT:#00231C;
+  --gh:#7B8B95;--disc:#5A6870;--ok:#2BD79E;--gone:#59676F;}
+
+/* =======================================================================
+   VARIATION 3 — "INK & SIREN"   (high-contrast monochrome + ONE signal)
+   Note: this theme deliberately reassigns stock.available to the signal red.
+   Red here does not mean "error", it means "it is here, go now".
+   LIGHT
+     surface.page        #FAFAFA      alert.loudSurface  #FF2D1A
+     surface.card        #FFFFFF      alert.loudText     #FFFFFF
+     surface.cardTintA   #F0F0F0      alert.badge        #FFFFFF
+     surface.cardTintB   #E8E8E8      group.header       #6E6E6E
+     surface.cardTintC   #F5F3F0      disclosure.text    #9E9E9E
+     accent.action       #000000      stock.available    #FF2D1A
+     text.heading        #000000      stock.gone         #9E9E9E
+     text.body           #333333
+     text.muted          #8A8A8A
+     price.container     #EDEDED
+   DARK (exploratory)
+     surface.page        #000000      alert.loudSurface  #FF3B26
+     surface.card        #101010      alert.loudText     #FFFFFF
+     surface.cardTintA   #181818      alert.badge        #FFFFFF
+     surface.cardTintB   #1F1F1F      group.header       #8A8A8A
+     surface.cardTintC   #1A1917      disclosure.text    #6B6B6B
+     accent.action       #FFFFFF      stock.available    #FF6A57
+     text.heading        #FFFFFF      stock.gone         #6B6B6B
+     text.body           #C7C7C7
+     text.muted          #757575
+     price.container     #1C1C1C
+   ======================================================================= */
+.v3.light{--page:#FAFAFA;--card:#FFFFFF;--tA:#F0F0F0;--tB:#E8E8E8;--tC:#F5F3F0;
+  --act:#000000;--actT:#FFFFFF;--h:#000000;--b:#333333;--m:#8A8A8A;--pc:#EDEDED;
+  --loud:#FF2D1A;--loudT:#FFFFFF;--badge:#FFFFFF;--badgeT:#D11200;
+  --gh:#6E6E6E;--disc:#9E9E9E;--ok:#FF2D1A;--gone:#9E9E9E;}
+.v3.dark{--page:#000000;--card:#101010;--tA:#181818;--tB:#1F1F1F;--tC:#1A1917;
+  --act:#FFFFFF;--actT:#000000;--h:#FFFFFF;--b:#C7C7C7;--m:#757575;--pc:#1C1C1C;
+  --loud:#FF3B26;--loudT:#FFFFFF;--badge:#FFFFFF;--badgeT:#C81500;
+  --gh:#8A8A8A;--disc:#6B6B6B;--ok:#FF6A57;--gone:#6B6B6B;}
+
+/* =======================================================================
+   VARIATION 4 — "POKE BRIGHT (HELD)"  (energetic brights, held in check)
+   LIGHT
+     surface.page        #F7F8FC      alert.loudSurface  #FFCB05
+     surface.card        #FFFFFF      alert.loudText     #1A1400
+     surface.cardTintA   #E3F0FF      alert.badge        #EE1515
+     surface.cardTintB   #FFF1CC      group.header       #5B6274
+     surface.cardTintC   #FFE4E4      disclosure.text    #99A0B0
+     accent.action       #14161C      stock.available    #12A150
+     text.heading        #14161C      stock.gone         #A8AEBD
+     text.body           #3E4453
+     text.muted          #8A90A0
+     price.container     #EDF0F7
+   DARK (exploratory)
+     surface.page        #0C0E14      alert.loudSurface  #FFCB05
+     surface.card        #151924      alert.loudText     #171200
+     surface.cardTintA   #16253A      alert.badge        #FF3B30
+     surface.cardTintB   #2A2413      group.header       #858DA0
+     surface.cardTintC   #2C1919      disclosure.text    #5E6678
+     accent.action       #F2F4FA      stock.available    #2FD46F
+     text.heading        #F4F6FB      stock.gone         #5E6678
+     text.body           #B3BACB
+     text.muted          #6E7688
+     price.container     #1C2130
+   ======================================================================= */
+.v4.light{--page:#F7F8FC;--card:#FFFFFF;--tA:#E3F0FF;--tB:#FFF1CC;--tC:#FFE4E4;
+  --act:#14161C;--actT:#FFFFFF;--h:#14161C;--b:#3E4453;--m:#8A90A0;--pc:#EDF0F7;
+  --loud:#FFCB05;--loudT:#1A1400;--badge:#EE1515;--badgeT:#FFFFFF;
+  --gh:#5B6274;--disc:#99A0B0;--ok:#12A150;--gone:#A8AEBD;}
+.v4.dark{--page:#0C0E14;--card:#151924;--tA:#16253A;--tB:#2A2413;--tC:#2C1919;
+  --act:#F2F4FA;--actT:#0C0E14;--h:#F4F6FB;--b:#B3BACB;--m:#6E7688;--pc:#1C2130;
+  --loud:#FFCB05;--loudT:#171200;--badge:#FF3B30;--badgeT:#FFFFFF;
+  --gh:#858DA0;--disc:#5E6678;--ok:#2FD46F;--gone:#5E6678;}
+
+/* =======================================================================
+   VARIATION 5 — "PAPER EDITORIAL"   (muted editorial, most restrained)
+   The loud exception here shouts by VALUE MASS + acid highlighter,
+   not by hue saturation. Quietest baseline of the five.
+   LIGHT
+     surface.page        #EDEBE6      alert.loudSurface  #0E3B2E
+     surface.card        #F7F6F2      alert.loudText     #F2EFE7
+     surface.cardTintA   #E4E2DB      alert.badge        #E8FF5A
+     surface.cardTintB   #DEE2DD      group.header       #6A6860
+     surface.cardTintC   #E7DFD9      disclosure.text    #9A978E
+     accent.action       #1C1C1A      stock.available    #3F7D5C
+     text.heading        #1C1C1A      stock.gone         #A6A39A
+     text.body           #4B4A45
+     text.muted          #8E8C84
+     price.container     #E0DED7
+   DARK (exploratory)
+     surface.page        #131311      alert.loudSurface  #1D6B52
+     surface.card        #1C1C19      alert.loudText     #F2FFF7
+     surface.cardTintA   #24241F      alert.badge        #E8FF5A
+     surface.cardTintB   #1F2422      group.header       #97948A
+     surface.cardTintC   #26201C      disclosure.text    #6B685E
+     accent.action       #EFEDE6      stock.available    #57B98C
+     text.heading        #F1EFE8      stock.gone         #6B685E
+     text.body           #C3C0B6
+     text.muted          #837F74
+     price.container     #262521
+   ======================================================================= */
+.v5.light{--page:#EDEBE6;--card:#F7F6F2;--tA:#E4E2DB;--tB:#DEE2DD;--tC:#E7DFD9;
+  --act:#1C1C1A;--actT:#F7F6F2;--h:#1C1C1A;--b:#4B4A45;--m:#8E8C84;--pc:#E0DED7;
+  --loud:#0E3B2E;--loudT:#F2EFE7;--badge:#E8FF5A;--badgeT:#14301A;
+  --gh:#6A6860;--disc:#9A978E;--ok:#3F7D5C;--gone:#A6A39A;}
+.v5.dark{--page:#131311;--card:#1C1C19;--tA:#24241F;--tB:#1F2422;--tC:#26201C;
+  --act:#EFEDE6;--actT:#131311;--h:#F1EFE8;--b:#C3C0B6;--m:#837F74;--pc:#262521;
+  --loud:#1D6B52;--loudT:#F2FFF7;--badge:#E8FF5A;--badgeT:#14301A;
+  --gh:#97948A;--disc:#6B685E;--ok:#57B98C;--gone:#6B685E;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <h1>Pokemon TCG Watcher — Colour theme explorations, round 1</h1>
+    <p>Five distinct palettes for the locked direction <strong>&ldquo;calm base, loud exception&rdquo;</strong>. Each variation shows every semantic token as a labelled chip, then one real feed snippet where a <strong>CALM</strong> browse card sits directly next to a <strong>LOUD</strong> new / restocked card. Judge each theme on one question: does the loud card actually shout against that theme&rsquo;s own calm baseline?</p>
+    <p>The surrounding page is neutral grey on purpose so it does not tint your reading of the palettes. Exact hexes are in <code>&lt;style&gt;</code> comments above each variation, ready to lift.</p>
+    <span class="note">DARK MODE IS EXPLORATORY AND NOT COMMITTED — shown because this app fires notifications at night</span>
+  </div>
+
+  <!-- ================= VARIATION 1 ================= -->
+  <section class="variation">
+    <div class="vhead">
+      <h2>1 &middot; Sunday Collector</h2>
+      <p class="reg">Warm, unhurried, a little nostalgic &mdash; the shelf of a collector who does this for pleasure, not for profit.</p>
+      <p class="mech">Loud mechanism: burnt-orange mass + amber badge against oat and blush pastels. Shouts by warmth escalation.</p>
+    </div>
+    <div class="modes">
+
+      <div class="mode">
+        <span class="modelabel lt">Light &mdash; proposed default</span>
+        <div class="tokens v1 light">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#F6F1E9</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#FFFDF8</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#EFE6D8</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#E7EDE2</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#F3E3E0</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#1E1B16</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#221E18</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#4A4339</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8C8275</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#E9E1D2</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#E24E1B</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#FFF6EE</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#FFD166</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#6B6156</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#A2988A</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#2E7D4F</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#B0A698</code></div>
+        </div>
+        <div class="phone v1 light">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+      <div class="mode">
+        <span class="modelabel dk">Dark &mdash; exploratory, not committed</span>
+        <div class="tokens v1 dark">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#16130F</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#201C17</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#2A2419</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#1F2A22</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#2E211F</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#F5EFE4</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#F7F1E6</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#D3C9B9</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8C8172</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#2C261D</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#F2622B</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#1A0B04</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#FFD166</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#9E9283</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#736A5D</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#56C08A</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#6E6459</code></div>
+        </div>
+        <div class="phone v1 dark">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= VARIATION 2 ================= -->
+  <section class="variation">
+    <div class="vhead">
+      <h2>2 &middot; Clinic</h2>
+      <p class="reg">Cool, precise, dependable &mdash; an instrument rather than a shop. Nothing decorative, everything legible.</p>
+      <p class="mech">Loud mechanism: electric ultramarine block + surgical cyan badge against ice-blue neutrals. Shouts by temperature and saturation jump.</p>
+    </div>
+    <div class="modes">
+
+      <div class="mode">
+        <span class="modelabel lt">Light &mdash; proposed default</span>
+        <div class="tokens v2 light">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#F2F5F7</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#E6EEF2</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#E8EEEA</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#EDEBF3</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#0F1416</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#10171A</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#3C4750</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8B979E</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#E4EAEE</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#0B3BEA</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#F4F8FF</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#00E5C4</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#5D6A72</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#9BA6AC</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#00A37A</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#A9B4BA</code></div>
+        </div>
+        <div class="phone v2 light">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+      <div class="mode">
+        <span class="modelabel dk">Dark &mdash; exploratory, not committed</span>
+        <div class="tokens v2 dark">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#0A0E11</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#121821</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#14202B</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#16211E</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#1B1A29</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#E8F1F5</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#EDF4F7</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#AEBEC7</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#6C7C86</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#1A2430</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#2F6BFF</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#04102E</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#00E5C4</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#7B8B95</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#5A6870</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#2BD79E</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#59676F</code></div>
+        </div>
+        <div class="phone v2 dark">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= VARIATION 3 ================= -->
+  <section class="variation">
+    <div class="vhead">
+      <h2>3 &middot; Ink &amp; Siren</h2>
+      <p class="reg">Austere and editorial until it fires &mdash; a black-and-white notebook with exactly one colour, and that colour only ever means &ldquo;go now&rdquo;.</p>
+      <p class="mech">Loud mechanism: the only chroma in the entire system. Note this theme deliberately maps <em>stock.available</em> to the siren red &mdash; red means &ldquo;it is here&rdquo;, not &ldquo;error&rdquo;.</p>
+    </div>
+    <div class="modes">
+
+      <div class="mode">
+        <span class="modelabel lt">Light &mdash; proposed default</span>
+        <div class="tokens v3 light">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#FAFAFA</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#F0F0F0</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#E8E8E8</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#F5F3F0</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#000000</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#000000</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#333333</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8A8A8A</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#EDEDED</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#FF2D1A</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#6E6E6E</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#9E9E9E</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#FF2D1A</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#9E9E9E</code></div>
+        </div>
+        <div class="phone v3 light">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+      <div class="mode">
+        <span class="modelabel dk">Dark &mdash; exploratory, not committed</span>
+        <div class="tokens v3 dark">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#000000</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#101010</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#181818</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#1F1F1F</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#1A1917</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#C7C7C7</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#757575</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#1C1C1C</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#FF3B26</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#8A8A8A</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#6B6B6B</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#FF6A57</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#6B6B6B</code></div>
+        </div>
+        <div class="phone v3 dark">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= VARIATION 4 ================= -->
+  <section class="variation">
+    <div class="vhead">
+      <h2>4 &middot; Poke Bright (Held)</h2>
+      <p class="reg">Toy-shop energy with the volume knob taped down &mdash; the brights are allowed, but only the alert is permitted to use them at full strength.</p>
+      <p class="mech">Loud mechanism: full-saturation Pokemon yellow with near-black type and a pokeball-red badge. The boldest of the five. Watch that the yellow does not read as &ldquo;caution&rdquo;.</p>
+    </div>
+    <div class="modes">
+
+      <div class="mode">
+        <span class="modelabel lt">Light &mdash; proposed default</span>
+        <div class="tokens v4 light">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#F7F8FC</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#FFFFFF</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#E3F0FF</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#FFF1CC</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#FFE4E4</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#14161C</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#14161C</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#3E4453</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8A90A0</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#EDF0F7</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#FFCB05</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#1A1400</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#EE1515</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#5B6274</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#99A0B0</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#12A150</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#A8AEBD</code></div>
+        </div>
+        <div class="phone v4 light">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+      <div class="mode">
+        <span class="modelabel dk">Dark &mdash; exploratory, not committed</span>
+        <div class="tokens v4 dark">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#0C0E14</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#151924</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#16253A</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#2A2413</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#2C1919</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#F2F4FA</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#F4F6FB</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#B3BACB</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#6E7688</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#1C2130</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#FFCB05</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#171200</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#FF3B30</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#858DA0</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#5E6678</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#2FD46F</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#5E6678</code></div>
+        </div>
+        <div class="phone v4 dark">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= VARIATION 5 ================= -->
+  <section class="variation">
+    <div class="vhead">
+      <h2>5 &middot; Paper Editorial</h2>
+      <p class="reg">Quiet, considered, print-like &mdash; the most restrained option here; a well-set catalogue rather than an app.</p>
+      <p class="mech">Loud mechanism: a dense dark-forest block plus one acid highlighter badge. Shouts by <em>value mass</em> against a pale paper field rather than by hue. Test whether this is loud enough for a gym-pocket glance.</p>
+    </div>
+    <div class="modes">
+
+      <div class="mode">
+        <span class="modelabel lt">Light &mdash; proposed default</span>
+        <div class="tokens v5 light">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#EDEBE6</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#F7F6F2</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#E4E2DB</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#DEE2DD</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#E7DFD9</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#1C1C1A</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#1C1C1A</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#4B4A45</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#8E8C84</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#E0DED7</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#0E3B2E</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#F2EFE7</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#E8FF5A</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#6A6860</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#9A978E</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#3F7D5C</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#A6A39A</code></div>
+        </div>
+        <div class="phone v5 light">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+      <div class="mode">
+        <span class="modelabel dk">Dark &mdash; exploratory, not committed</span>
+        <div class="tokens v5 dark">
+          <div class="chip"><i style="background:var(--page)"></i><b>surface.page</b><code>#131311</code></div>
+          <div class="chip"><i style="background:var(--card)"></i><b>surface.card</b><code>#1C1C19</code></div>
+          <div class="chip"><i style="background:var(--tA)"></i><b>surface.cardTintA</b><code>#24241F</code></div>
+          <div class="chip"><i style="background:var(--tB)"></i><b>surface.cardTintB</b><code>#1F2422</code></div>
+          <div class="chip"><i style="background:var(--tC)"></i><b>surface.cardTintC</b><code>#26201C</code></div>
+          <div class="chip"><i style="background:var(--act)"></i><b>accent.action</b><code>#EFEDE6</code></div>
+          <div class="chip"><i style="background:var(--h)"></i><b>text.heading</b><code>#F1EFE8</code></div>
+          <div class="chip"><i style="background:var(--b)"></i><b>text.body</b><code>#C3C0B6</code></div>
+          <div class="chip"><i style="background:var(--m)"></i><b>text.muted</b><code>#837F74</code></div>
+          <div class="chip"><i style="background:var(--pc)"></i><b>price.container</b><code>#262521</code></div>
+          <div class="chip"><i style="background:var(--loud)"></i><b>alert.loudSurface</b><code>#1D6B52</code></div>
+          <div class="chip"><i style="background:var(--loudT)"></i><b>alert.loudText</b><code>#F2FFF7</code></div>
+          <div class="chip"><i style="background:var(--badge)"></i><b>alert.badge</b><code>#E8FF5A</code></div>
+          <div class="chip"><i style="background:var(--gh)"></i><b>group.header</b><code>#97948A</code></div>
+          <div class="chip"><i style="background:var(--disc)"></i><b>disclosure.text</b><code>#6B685E</code></div>
+          <div class="chip"><i style="background:var(--ok)"></i><b>stock.available</b><code>#57B98C</code></div>
+          <div class="chip wide"><i style="background:var(--gone)"></i><b>stock.gone</b><code>#6B685E</code></div>
+        </div>
+        <div class="phone v5 dark">
+          <div class="gh">Toys R Us</div>
+          <div class="item ta"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Scarlet &amp; Violet Elite Trainer Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">39,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">Back in stock</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Booster Bundle</h4><p class="st"><span class="d ok"></span>Available now &middot; 2 min ago</p></div>
+              <div class="tail"><span class="pr">26,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="item tb"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Prismatic Evolutions Booster Box</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">89,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="gh second">Continente</div>
+          <div class="item tc"><div class="row">
+            <div class="ph"><span></span><em></em></div>
+            <div class="txt"><h4>Pokemon TCG: Charizard ex Premium Collection</h4><p class="st"><span class="d gone"></span>Out of stock &middot; watching</p></div>
+            <div class="tail"><span class="pr">34,99 EUR</span><span class="cta">&#8594;</span></div>
+          </div></div>
+          <div class="item loud">
+            <span class="badge">New</span>
+            <div class="row">
+              <div class="ph"><span></span><em></em></div>
+              <div class="txt"><h4>Pokemon TCG: Mega Evolution Elite Trainer Box</h4><p class="st"><span class="d ok"></span>Just listed &middot; 11 min ago</p></div>
+              <div class="tail"><span class="pr">44,99 EUR</span><span class="cta">&#8594;</span></div>
+            </div>
+          </div>
+          <div class="disc">We may earn a commission</div>
+          <div class="nav"><span class="np on"></span><span class="np"></span><span class="np"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="masthead" style="border-bottom:0;border-top:1px solid rgba(255,255,255,.28);padding-top:18px;margin-top:8px">
+    <p><strong>How to choose:</strong> squint at each snippet from arm&rsquo;s length. If the loud card is still the first thing you see, that theme survives the gym-pocket test. If the calm cards feel busy or heavy at the same distance, the calm baseline is not calm enough.</p>
+    <p>Open question to settle with the pick: whether <em>stock.available</em> stays a green-family token (variations 1, 2, 4, 5) or collapses into the single alert signal (variation 3).</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "note": "Set matches written from the app by whoever was looking at the product. Unlike data/aliases.json these are per-listing and replaceable: the newest entry for a listing is the one in force.",
+  "matches": [
+    {
+      "listing": "continente:8945874",
+      "printRun": "EN",
+      "setIds": [
+        "me04",
+        "me05"
+      ],
+      "device": "5c2e6fa40d1cdf93b2f1979070851604",
+      "observedTitle": "Pokémon - Cartas TCG Mega Clefable ex Tin",
+      "at": "2026-10-08T08:54:24.304Z"
+    },
+    {
+      "listing": "continente:8945873",
+      "printRun": "EN",
+      "setIds": [
+        "me04",
+        "me02",
+        "me03"
+      ],
+      "device": "4ff649436bcde026103bc30e472b17c4",
+      "observedTitle": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "at": "2026-10-08T21:18:26.678Z"
+    }
+  ]
+}

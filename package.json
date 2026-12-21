@@ -1,0 +1,26 @@
+{
+  "name": "pokemon-tcg-watcher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "dev": "node scripts/serve.ts",
+    "build-reference": "node scripts/build-reference.ts",
+    "watch": "node scripts/watch.ts",
+    "confirm": "node scripts/confirm.ts",
+    "devices": "node scripts/devices.ts",
+    "watch-once": "node scripts/watch-once.ts",
+    "watch-once:dry": "node scripts/watch-once.ts --dry-run",
+    "phone": "node scripts/phone.ts",
+    "icons": "node scripts/make-icons.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
+  }
+}

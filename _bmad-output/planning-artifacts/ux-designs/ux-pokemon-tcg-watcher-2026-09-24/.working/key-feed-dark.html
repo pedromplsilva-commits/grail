@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokemon TCG Watcher — Key screen: Feed, DARK (Poke Bright / Held)</title>
+<style>
+/* =====================================================================
+   POKEMON TCG WATCHER — KEY SCREEN: PRODUCT FEED, DARK MODE
+   Static mock. Inline CSS only. No JS, no network, no image files,
+   no external fonts. Renders fully offline.
+
+   THIS IS THE DARK TWIN OF .working/key-feed.html.
+   Structure, card anatomy, grid, slot geometry and presentation are
+   deliberately IDENTICAL. Only the palette changes.
+   Collection grouping + retailer tag are carried over from
+   .working/key-feed-collections.html.
+
+   GOVERNING DECISIONS (from .memlog.md — this screen is bound by these)
+   ---------------------------------------------------------------------
+   memlog (decision) DARK MODE COMMITTED — based on the Poke Bright
+       (Held) DARK palette, but reworked to the CURRENT card logic:
+       neutral cards by default, tint encodes state only, brand yellow
+       reserved for NEW / BACK IN STOCK, recessed grey for out of stock.
+       No longer exploratory.
+
+   memlog (decision) THEME SELECTED: direction 4 "Poke Bright (Held)".
+       Every hex below is lifted VERBATIM from
+       .working/color-themes-1.html -> .v4.dark. No new palette invented.
+
+   memlog (decision) TINT SEMANTICS: tint encodes STATE, not identity.
+       surface.cardTintA/B/C (#16253A / #2A2413 / #2C1919) are
+       DELIBERATELY UNUSED. Retired from the feed, kept in the token
+       file for traceability only.
+
+   memlog (change) IA INVERTED: primary grouping is COLLECTION / SET.
+       Retailer demotes to a colourless TAG on the card.
+
+   memlog (decision) Sort collections NEWEST-FIRST by releaseDate.
+
+   memlog (decision) DISPLAY LANGUAGE: English only for expansion names.
+       Portuguese secondary names dropped from the card.
+
+   memlog (decision) GRID: 2 cards per row, smaller cards. Infinite
+       scroll — the bottom row is genuinely clipped by the device edge.
+
+   memlog (decision) IMAGERY: retailer-supplied images only, even low
+       resolution. No generated / stock / default placeholders. The
+       wells below are CSS-only because this is a static mock, and are
+       deliberately inconsistent (pillarbox, letterbox, upscaled
+       thumbnail, compression mush) to prove the card survives real data.
+
+   memlog (change) ALERTS fire only for purchasable items; the BROWSE
+       FEED shows the full catalogue including out-of-stock, demoted.
+
+   ---------------------------------------------------------------------
+   THE THREE DARK-MODE INVERSIONS (everything else is a straight swap)
+   ---------------------------------------------------------------------
+   1. CTA inverts. Light mode: near-black #14161C disc, white glyph.
+      Dark mode: near-white #F2F4FA disc, near-black #0C0E14 glyph.
+      It remains the single highest-contrast mass on any neutral card.
+      EXCEPTION: on the yellow NEW card a near-white disc would be weak,
+      so the CTA flips again to #171200 with a #FFCB05 glyph — the same
+      loudSurface / loudText pair, reversed. Still the loudest control
+      on the loudest card.
+
+   2. OUT OF STOCK recesses instead of greying. Light mode raised the
+      card OFF white down to #EDF0F7. In dark mode #1C2130 would sit
+      ABOVE the card, i.e. promote it. So the demoted card drops to the
+      PAGE colour #0C0E14 and reads as a hole cut in the feed, held by a
+      2px #1C2130 hairline in the same frame slot BACK IN STOCK uses.
+
+   3. Image wells go dark (#1C2130), not light. The well only shows in
+      the pillarbox / letterbox bars around a contained retailer JPEG.
+      Keeping them dark stops six light rectangles from competing with
+      the yellow alert cards and preserves the alert hierarchy.
+   ===================================================================== */
+
+/* ---- v4.dark tokens, verbatim from color-themes-1.html ---- */
+:root{
+  --page:#0C0E14;   /* surface.page        */
+  --card:#151924;   /* surface.card        */
+  --act:#F2F4FA;    /* accent.action       */
+  --actT:#0C0E14;
+  --h:#F4F6FB;      /* text.heading        */
+  --b:#B3BACB;      /* text.body           */
+  --m:#6E7688;      /* text.muted          */
+  --pc:#1C2130;     /* price.container     */
+  --loud:#FFCB05;   /* alert.loudSurface   — identical in both modes */
+  --loudT:#171200;  /* alert.loudText      */
+  --badge:#FF3B30;  /* alert.badge         — dark counterpart of light #EE1515 */
+  --badgeT:#FFFFFF;
+  --gh:#858DA0;     /* group.header        */
+  --disc:#5E6678;   /* disclosure.text     */
+  --ok:#2FD46F;     /* stock.available     */
+  --gone:#5E6678;   /* stock.gone          */
+  /* retired on this screen — kept for traceability only:
+     --tA:#16253A; --tB:#2A2413; --tC:#2C1919; */
+
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",
+         Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:var(--sans);
+  background:#191C23;      /* doc chrome, not a product token — dark so the
+                              mock is judged in the light it will live in */
+  color:#C6CBD8;
+  padding:40px 24px 72px;
+}
+
+/* ============================ doc chrome ============================ */
+.doc-head{max-width:1180px;margin:0 auto 28px}
+.doc-kicker{
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#79819A;margin-bottom:8px;
+}
+.doc-title{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#F4F6FB}
+.doc-sub{font-size:13px;color:#98A0B4;margin-top:6px;max-width:70ch;line-height:1.55}
+
+.pairnote{
+  max-width:1180px;margin:0 auto 26px;
+  border-left:3px solid var(--loud);
+  background:#20242E;border-radius:0 14px 14px 0;
+  padding:13px 18px;
+}
+.pairnote p{font-size:12.5px;line-height:1.6;color:#B3BACB}
+.pairnote b{color:#F4F6FB;font-weight:800}
+
+.stage{
+  max-width:1180px;margin:0 auto;
+  display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;
+}
+
+/* ============================ device frame ========================== */
+.phone{
+  width:414px;flex:0 0 414px;
+  background:#2B303C;
+  border-radius:54px;
+  padding:12px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.07) inset;
+}
+.screen{
+  position:relative;
+  width:390px;height:844px;
+  background:var(--page);
+  border-radius:43px;
+  overflow:hidden;
+}
+
+/* notch */
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:124px;height:30px;background:#000000;
+  border-radius:0 0 18px 18px;z-index:40;
+}
+
+/* status bar */
+.statusbar{
+  height:46px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 6px;font-size:13px;font-weight:700;color:var(--h);
+  letter-spacing:.01em;
+}
+.sb-right{display:flex;align-items:center;gap:5px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:10px}
+.bars i{width:3px;background:var(--h);border-radius:1px;display:block}
+.bars i:nth-child(1){height:4px}
+.bars i:nth-child(2){height:6px}
+.bars i:nth-child(3){height:8px}
+.bars i:nth-child(4){height:10px}
+.wifi{width:12px;height:9px;border-radius:50% 50% 0 0/100% 100% 0 0;
+  border:2px solid var(--h);border-bottom:none}
+.batt{width:21px;height:10px;border:1.5px solid var(--h);border-radius:3px;
+  position:relative;padding:1.5px}
+.batt::after{content:"";position:absolute;right:-3.5px;top:3px;width:2px;height:4px;
+  background:var(--h);border-radius:0 1px 1px 0}
+.batt i{display:block;height:100%;width:72%;background:var(--h);border-radius:1px}
+
+/* app bar */
+.appbar{
+  height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.appbar h1{font-size:26px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1}
+.appbar .sub{font-size:11px;font-weight:600;color:var(--m);margin-top:3px;letter-spacing:.01em}
+.filter-btn{
+  width:38px;height:38px;border-radius:50%;background:var(--act);
+  display:flex;align-items:center;justify-content:center;flex:0 0 38px;
+}
+.filter-btn i{display:block;width:14px;height:1.6px;background:var(--actT);border-radius:2px;
+  position:relative}
+.filter-btn i::before,.filter-btn i::after{
+  content:"";position:absolute;left:0;width:14px;height:1.6px;background:var(--actT);border-radius:2px}
+.filter-btn i::before{top:-4.5px;width:9px}
+.filter-btn i::after{top:4.5px;width:11px}
+
+/* affiliate disclosure — one instance, attached to the feed whose every
+   card CTA is an outbound affiliate handoff. Never repeated per card. */
+.disclosure{
+  padding:0 16px 10px;display:flex;align-items:center;gap:6px;
+  font-size:10.5px;color:var(--disc);letter-spacing:.005em;
+}
+.disclosure .dot{width:4px;height:4px;border-radius:50%;background:var(--disc);flex:0 0 4px}
+
+/* ============================ feed ================================== */
+.feed{padding:0 16px}
+
+/* ---- COLLECTION / EXPANSION HEADER. Newest-first. The symbol slot is
+        intentionally empty and dashed: TCGdex supplies a real symbol
+        PNG, but this mock loads no images. ---- */
+.chead{display:flex;align-items:center;gap:10px;padding:7px 2px 9px}
+.csym{
+  width:36px;height:36px;flex:0 0 36px;border-radius:11px;
+  border:1.5px dashed #2A3142;background:var(--card);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:7px;font-weight:800;letter-spacing:.05em;color:#555D71;line-height:1.15;
+}
+.csym.none{border-style:dotted;background:var(--pc)}
+.cinfo{flex:1 1 auto;min-width:0}
+.cname{font-size:15.5px;font-weight:800;letter-spacing:-.028em;color:var(--h);line-height:1.1}
+.cmeta{
+  font-size:8.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;
+  color:var(--disc);margin-top:4px;
+}
+.ccount{
+  flex:0 0 auto;background:var(--pc);color:var(--b);
+  font-size:9.5px;font-weight:800;letter-spacing:-.005em;line-height:1;
+  padding:6px 10px;border-radius:999px;white-space:nowrap;
+}
+.ccount.warn{background:transparent;border:1px dashed var(--gone);color:var(--gone);font-weight:700}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+/* ============================ CARD ================================== */
+.card{
+  background:var(--card);
+  border-radius:22px;
+  padding:8px 8px 10px;
+  border:2px solid transparent;          /* frame slot — filled by BACK IN STOCK and OUT OF STOCK */
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+
+/* --- STATE 1: NEW — loud by FLOOD. Entire card surface is brand yellow.
+       Identical hex to light mode: #FFCB05 does not have a dark variant. --- */
+.card.is-new{background:var(--loud);border-color:var(--loud)}
+
+/* --- STATE 2: BACK IN STOCK — loud by FRAME + RIBBON. Card body stays
+       the neutral dark surface; the yellow wraps AROUND a card the user
+       has seen before. ~6x less yellow area than NEW. --- */
+.card.is-back{background:var(--card);border-color:var(--loud);padding-top:0}
+
+/* --- STATE 3: IN STOCK (ordinary) — calm. Neutral dark card, no tint. --- */
+.card.is-ok{background:var(--card)}
+
+/* --- STATE 4: OUT OF STOCK — RECESSED. Drops BELOW the card plane to
+       the page colour, so it reads as a hole rather than a raised tile.
+       This is the one structural difference forced by dark mode: in
+       light mode this card went DOWN in value to #EDF0F7; here going up
+       to #1C2130 would have promoted it. --- */
+.card.is-gone{background:var(--page);border-color:var(--pc)}
+
+/* ribbon: exists only on BACK IN STOCK. Full-bleed inside the frame.
+   Carries the elapsed-time stamp. */
+.ribbon{
+  margin:0 -8px 8px;
+  background:var(--loud);color:var(--loudT);
+  font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  padding:5px 8px;display:flex;align-items:center;gap:5px;justify-content:center;
+}
+.ribbon .rot{font-size:11px;line-height:1;font-weight:700}
+.ribbon .el{font-weight:800;opacity:.72;letter-spacing:.05em}
+
+/* ---- image well: FIXED height, neutral fill, image CONTAINED never
+        cropped. This is what lets a bad retailer image be survivable. ---- */
+.well{
+  height:72px;border-radius:14px;background:var(--pc);
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  flex:0 0 72px;
+}
+/* on the yellow flood card the well punches a warm near-black hole,
+   mirroring the white hole it punches in light mode */
+.card.is-new .well{background:var(--loudT)}
+/* on the recessed card the relationship inverts: the card sits at page
+   level and the well rises to card level */
+.card.is-gone .well{background:var(--card)}
+.shot{position:relative;height:100%;display:block}
+
+/* crude packaging silhouette — stands in for a retailer JPEG */
+.shot::before{
+  content:"";position:absolute;inset:14% 16%;border-radius:3px;
+  background:linear-gradient(158deg,#A9B7CC 0%,#8494AE 48%,#6E7F99 100%);
+}
+.shot::after{
+  content:"";position:absolute;left:16%;right:16%;top:44%;height:17%;
+  background:#D3DCE9;opacity:.9;
+}
+
+/* honest image-quality variants — this is what the real feed looks like */
+.shot.q-pillar{width:44%}                                   /* portrait asset in a landscape well: bars both sides */
+.shot.q-lowres{width:86%;filter:blur(1.1px) saturate(.72)}  /* ~200px asset upscaled: soft, mushy */
+.shot.q-lowres::before{border-radius:1px}
+.shot.q-thumb{width:34%;height:56%;filter:blur(1.5px) saturate(.6) contrast(.94)} /* 90px thumbnail, dead space */
+.shot.q-letter{width:100%;height:58%}                       /* wide banner crop: bars top and bottom */
+.shot.q-crop{width:122%;margin-left:14%}                    /* off-centre crop: product runs off the edge */
+.shot.q-jpeg{width:80%;filter:contrast(1.14) saturate(.68)} /* compression artefacts */
+.shot.pix{background-image:
+   linear-gradient(90deg,rgba(255,255,255,.28) 1px,transparent 1px),
+   linear-gradient(rgba(20,22,28,.09) 1px,transparent 1px);
+   background-size:7px 7px;}
+.shot.band::after{box-shadow:0 7px 0 -4px rgba(20,22,28,.10),0 -7px 0 -4px rgba(255,255,255,.35)}
+
+.card.is-gone .shot{filter:grayscale(1) opacity(.42)}
+
+/* ---- status line: same slot on every card, different weight per state ---- */
+.statusline{height:16px;display:flex;align-items:center;margin-top:7px}
+
+.pill-new{
+  background:var(--badge);color:var(--badgeT);
+  font-size:8.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;line-height:1;
+}
+/* on a dark card, loudText #171200 would be invisible, so the BACK IN
+   STOCK note carries the brand yellow itself — still inside a
+   BACK IN STOCK card, so the reservation rule is not broken */
+.back-note{
+  color:var(--loud);font-size:9.5px;font-weight:800;letter-spacing:.02em;
+  display:flex;align-items:center;gap:4px;
+}
+.back-note .rot{font-size:11px;line-height:1}
+.ok-note{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:600;color:var(--b)}
+.ok-note .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:0 0 6px}
+.pill-gone{
+  border:1px solid var(--gone);color:var(--gone);background:transparent;
+  font-size:8.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:999px;line-height:1;
+}
+
+/* ---- title ---- */
+.title{
+  margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.26;
+  letter-spacing:-.008em;color:var(--h);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:29px;
+}
+.card.is-new .title{color:var(--loudT)}
+.card.is-gone .title{color:var(--gone);font-weight:600}
+
+/* ---- RETAILER TAG — a per-card tag, not a section heading.
+        Deliberately COLOURLESS (outline only, muted text): colour in
+        this system encodes STATE, and the retailer is not a state. ---- */
+.tagrow{height:17px;display:flex;align-items:center;margin-top:4px}
+.rtag{
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid var(--pc);border-radius:999px;background:transparent;
+  font-size:8.5px;font-weight:700;letter-spacing:.02em;line-height:1;
+  color:var(--m);padding:3px 7px 3px 5px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rtag .rd{width:5px;height:5px;border-radius:1.5px;flex:0 0 5px;background:var(--gone)}
+/* on the yellow flood card a #1C2130 hairline would go black and shout;
+   derive the tag from loudText instead — no new hue introduced */
+.card.is-new .rtag{border-color:rgba(23,18,0,.24);color:rgba(23,18,0,.66)}
+.card.is-new .rtag .rd{background:rgba(23,18,0,.40)}
+.card.is-gone .rtag{border-color:#23283A;color:var(--gone)}
+
+/* ---- price row + CTA ---- */
+.buyrow{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:7px}
+.price{
+  background:var(--pc);color:var(--h);
+  font-size:11px;font-weight:800;letter-spacing:-.01em;
+  padding:6px 10px;border-radius:999px;line-height:1;
+}
+.card.is-new .price{background:var(--act);color:var(--loudT)}
+.card.is-gone .price{background:transparent;border:1px solid var(--gone);color:var(--gone);
+  font-weight:600;text-decoration:line-through;text-decoration-thickness:1px}
+
+/* CTA — the single high-contrast "do the thing" control. Inverted from
+   light mode: near-white disc, near-black glyph. */
+.cta{
+  width:30px;height:30px;border-radius:50%;background:var(--act);
+  display:flex;align-items:center;justify-content:center;flex:0 0 30px;
+  color:var(--actT);font-size:13px;font-weight:700;line-height:1;
+}
+/* ...except on the yellow card, where near-white would be the WEAKEST
+   thing present. There it flips again to the loud pair, reversed. */
+.card.is-new .cta{background:var(--loudT);color:var(--loud)}
+.cta-off{
+  width:30px;height:30px;border-radius:50%;background:transparent;
+  border:1.5px solid var(--gone);color:var(--gone);
+  display:flex;align-items:center;justify-content:center;flex:0 0 30px;
+  font-size:15px;font-weight:600;line-height:1;
+}
+
+/* ---- infinite scroll: bottom row is genuinely clipped by the screen edge ---- */
+.scrim{
+  position:absolute;left:0;right:0;bottom:0;height:112px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(12,14,20,0) 0%,rgba(12,14,20,.86) 60%,rgba(12,14,20,1) 100%);
+  z-index:20;
+}
+
+/* ---- floating pill nav ---- */
+.pillnav{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:26px;z-index:30;
+  background:var(--card);border-radius:999px;
+  padding:8px;display:flex;align-items:center;gap:6px;
+  box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
+}
+.navitem{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.navitem.active{background:var(--act)}
+/* grid glyph */
+.g-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.g-grid i{width:6px;height:6px;border-radius:1.5px;background:var(--actT);display:block}
+/* bell glyph */
+.g-bell{width:14px;height:14px;position:relative}
+.g-bell i{position:absolute;left:1px;top:0;width:12px;height:11px;
+  border:1.6px solid var(--m);border-radius:6px 6px 3px 3px;border-bottom-width:1.6px}
+.g-bell::after{content:"";position:absolute;left:4.5px;bottom:-3px;width:5px;height:3px;
+  border-radius:0 0 3px 3px;background:var(--m)}
+/* search glyph */
+.g-search{width:15px;height:15px;position:relative}
+.g-search i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;
+  border:1.6px solid var(--m)}
+.g-search::after{content:"";position:absolute;right:0;bottom:0;width:6px;height:1.6px;
+  background:var(--m);border-radius:2px;transform:rotate(45deg)}
+/* person glyph */
+.g-user{width:14px;height:15px;position:relative}
+.g-user i{position:absolute;left:3.5px;top:0;width:7px;height:7px;border-radius:50%;
+  border:1.6px solid var(--m)}
+.g-user::after{content:"";position:absolute;left:0;bottom:1px;width:14px;height:8px;
+  border:1.6px solid var(--m);border-bottom:none;border-radius:7px 7px 0 0}
+
+/* ============================ stage note ============================ */
+.note{flex:1 1 360px;min-width:320px;padding-top:6px}
+.note h2{font-size:15px;font-weight:800;letter-spacing:-.01em;color:#F4F6FB;margin-bottom:10px}
+.note .block{
+  background:#20242E;border-radius:18px;padding:16px 18px;margin-bottom:12px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.045);
+}
+.note .block h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#79819A;margin-bottom:8px}
+.note p{font-size:12.5px;line-height:1.55;color:#B3BACB;margin-bottom:8px}
+.note p:last-child{margin-bottom:0}
+.note b{font-weight:800;color:#F4F6FB}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;
+  margin-right:5px;border:1px solid rgba(255,255,255,.18)}
+.note code{font-family:var(--mono);font-size:11px;background:#171A22;padding:1px 5px;
+  border-radius:5px;color:#C6CBD8}
+.vs{display:flex;gap:10px;margin-top:4px}
+.vs > div{flex:1;border-radius:12px;padding:10px;font-size:11px;line-height:1.45}
+.vs .a{background:var(--loud);color:var(--loudT)}
+.vs .b{background:#151924;border:2px solid var(--loud);color:#B3BACB}
+
+/* ============================ anatomy =============================== */
+.anatomy{max-width:1180px;margin:56px auto 0}
+.anatomy > h2{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#F4F6FB}
+.anatomy > p.lede{font-size:13px;color:#98A0B4;margin:6px 0 24px;max-width:82ch;line-height:1.6}
+
+.anrow{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}
+.ancol{
+  flex:1 1 250px;min-width:240px;
+  background:#20242E;border-radius:24px;padding:18px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.045);
+  display:flex;flex-direction:column;
+}
+.ancol > .cap{
+  font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#79819A;margin-bottom:4px;
+}
+.ancol > .capname{font-size:15px;font-weight:800;letter-spacing:-.015em;color:#F4F6FB;margin-bottom:3px}
+.ancol > .caprole{font-size:11.5px;color:#98A0B4;line-height:1.45;margin-bottom:14px;min-height:47px}
+
+/* enlarged card: identical markup to the phone, bigger metrics */
+.big{width:100%;margin-bottom:16px}
+.big .card{border-radius:26px;padding:11px 11px 13px}
+.big .card.is-back{padding-top:0}
+.big .ribbon{margin:0 -11px 10px;font-size:10px;padding:7px 10px}
+.big .well{height:124px;flex:0 0 124px;border-radius:18px}
+.big .statusline{height:20px;margin-top:10px}
+.big .title{font-size:13.5px;min-height:35px;margin-top:7px}
+.big .tagrow{height:20px;margin-top:6px}
+.big .rtag{font-size:9.5px;padding:4px 9px 4px 6px}
+.big .price{font-size:12.5px;padding:7px 12px}
+.big .cta,.big .cta-off{width:36px;height:36px;flex:0 0 36px;font-size:15px}
+.big .pill-new{font-size:9.5px;padding:4px 10px}
+
+.tok{border-top:1px solid #2A3040;padding-top:12px;margin-top:auto}
+.tok table{width:100%;border-collapse:collapse}
+.tok td{padding:4px 0;vertical-align:top;font-size:10.5px;line-height:1.35}
+.tok td.k{color:#79819A;white-space:nowrap;padding-right:8px;font-weight:600}
+.tok td.v{font-family:var(--mono);color:#E7EAF2;text-align:right;white-space:nowrap}
+.tok .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;
+  vertical-align:-1px;border:1px solid rgba(255,255,255,.22)}
+.tok .none{color:#5E6678;font-family:var(--mono)}
+.tok tr.flip td.k{color:var(--loud)}
+
+.footnote{
+  max-width:1180px;margin:28px auto 0;background:#20242E;border-radius:20px;padding:18px 22px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.045);
+}
+.footnote h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#79819A;margin-bottom:8px}
+.footnote p{font-size:12.5px;line-height:1.6;color:#B3BACB;margin-bottom:7px}
+.footnote p:last-child{margin-bottom:0}
+.footnote b{font-weight:800;color:#F4F6FB}
+.footnote code{font-family:var(--mono);font-size:11px;background:#171A22;padding:1px 5px;
+  border-radius:5px;color:#C6CBD8}
+
+/* token ledger */
+.ledger{
+  max-width:1180px;margin:20px auto 0;background:#20242E;border-radius:20px;padding:18px 22px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.045);
+}
+.ledger h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#79819A;margin-bottom:12px}
+.ledger table{width:100%;border-collapse:collapse}
+.ledger th{
+  text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#5E6678;padding:0 10px 8px 0;border-bottom:1px solid #2A3040;
+}
+.ledger td{font-size:11.5px;padding:7px 10px 7px 0;border-bottom:1px solid #222733;color:#B3BACB}
+.ledger td.t{font-family:var(--mono);color:#E7EAF2;white-space:nowrap}
+.ledger td.n{font-weight:700;color:#F4F6FB;white-space:nowrap}
+.ledger .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;
+  vertical-align:-1px;border:1px solid rgba(255,255,255,.22)}
+.ledger tr.sep td{padding-top:14px}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div class="doc-kicker">Pokemon TCG Watcher &middot; key screen &middot; iOS (Android to follow) &middot; DARK</div>
+  <div class="doc-title">Product feed — theme 4 "Poke Bright (Held)", dark mode</div>
+  <div class="doc-sub">Calm base, loud exception. Card colour encodes STATE, never product identity.
+    Two cards per row, grouped by collection newest-first, retailer demoted to a card tag,
+    infinite scroll. All four card states are visible in one viewport so they can be judged
+    against each other.</div>
+</div>
+
+<div class="pairnote">
+  <p><b>This is the dark counterpart of <code style="font-family:var(--mono)">.working/key-feed.html</code>.
+  Only the palette differs — the state logic is identical.</b>
+  Same four states, same rank order, same geometry, same slot grid, same reservation rule:
+  brand yellow <b>#FFCB05</b> appears on NEW and BACK IN STOCK and nowhere else on the screen.
+  Three things invert rather than swap, because a literal swap would have broken the hierarchy:
+  the CTA (near-black &rarr; near-white), the OUT OF STOCK card (greyed <i>down</i> from white
+  &rarr; recessed <i>below</i> the card plane), and the image wells (light &rarr; dark).
+  Each is annotated in place below.</p>
+</div>
+
+<div class="stage">
+
+  <!-- ============================== PHONE ============================== -->
+  <div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="appbar">
+      <div>
+        <h1>Watching</h1>
+        <div class="sub">All collections &middot; updated 1 min ago</div>
+      </div>
+      <div class="filter-btn"><i></i></div>
+    </div>
+
+    <!-- affiliate disclosure: attached to the feed, because every card CTA
+         hands off to a retailer through an affiliate link -->
+    <div class="disclosure"><span class="dot"></span>We may earn a commission</div>
+
+    <div class="feed">
+
+      <!-- ================= COLLECTION 1 — MEGA EVOLUTION ================ -->
+      <div class="chead">
+        <div class="csym">SET<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Mega Evolution</div>
+          <div class="cmeta">Scarlet &amp; Violet &middot; 26 Sep 2026</div>
+        </div>
+        <div class="ccount">5 in stock</div>
+      </div>
+
+      <div class="grid">
+
+        <!-- STATE 1 — NEW: loud by FLOOD -->
+        <div class="card is-new">
+          <div class="well">
+            <span class="shot q-lowres pix"></span>
+          </div>
+          <div class="statusline"><span class="pill-new">New</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Elite Trainer Box</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow">
+            <span class="price">44,99 EUR</span>
+            <span class="cta">&#8599;</span>
+          </div>
+        </div>
+
+        <!-- STATE 2 — BACK IN STOCK: loud by FRAME + RIBBON -->
+        <div class="card is-back">
+          <div class="ribbon"><span class="rot">&#8634;</span>Back in stock<span class="el">&middot; 12 min ago</span></div>
+          <div class="well">
+            <span class="shot q-pillar"></span>
+          </div>
+          <div class="statusline">
+            <span class="back-note"><span class="rot">&#8634;</span>Returned 12 min ago</span>
+          </div>
+          <div class="title">Pokemon TCG: Mega Evolution Booster Bundle</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow">
+            <span class="price">27,99 EUR</span>
+            <span class="cta">&#8599;</span>
+          </div>
+        </div>
+
+        <!-- STATE 3 — IN STOCK, ordinary: calm, neutral, no tint -->
+        <div class="card is-ok">
+          <div class="well">
+            <span class="shot q-thumb pix"></span>
+          </div>
+          <div class="statusline">
+            <span class="ok-note"><span class="dot"></span>In stock</span>
+          </div>
+          <div class="title">Pokemon TCG: Mega Evolution Booster Pack</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow">
+            <span class="price">5,49 EUR</span>
+            <span class="cta">&#8599;</span>
+          </div>
+        </div>
+
+        <!-- STATE 4 — OUT OF STOCK: recessed, demoted -->
+        <div class="card is-gone">
+          <div class="well">
+            <span class="shot q-letter"></span>
+          </div>
+          <div class="statusline"><span class="pill-gone">Out of stock</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Premium Collection</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow">
+            <span class="price">24,99 EUR</span>
+            <span class="cta-off">+</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= COLLECTION 2 — CHAOS RISING ================== -->
+      <div class="chead">
+        <div class="csym">SET<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Chaos Rising</div>
+          <div class="cmeta">Mega Evolution &middot; 22 May 2026</div>
+        </div>
+        <div class="ccount">3 in stock</div>
+      </div>
+
+      <div class="grid">
+
+        <div class="card is-ok">
+          <div class="well">
+            <span class="shot q-crop"></span>
+          </div>
+          <div class="statusline">
+            <span class="ok-note"><span class="dot"></span>In stock</span>
+          </div>
+          <div class="title">Pokemon TCG: Chaos Rising Elite Trainer Box</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow">
+            <span class="price">39,99 EUR</span>
+            <span class="cta">&#8599;</span>
+          </div>
+        </div>
+
+        <div class="card is-new">
+          <div class="well">
+            <span class="shot q-jpeg band"></span>
+          </div>
+          <div class="statusline"><span class="pill-new">New</span></div>
+          <div class="title">Pokemon TCG: Chaos Rising Charizard ex Collection</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow">
+            <span class="price">34,99 EUR</span>
+            <span class="cta">&#8599;</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= COLLECTION 3 — UNMATCHED ===================== -->
+      <!-- partial row, genuinely clipped by the device edge: infinite scroll -->
+      <div class="chead">
+        <div class="csym none">NO<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Unmatched</div>
+          <div class="cmeta">No expansion &middot; operator queue</div>
+        </div>
+        <div class="ccount warn">7 items</div>
+      </div>
+
+      <div class="grid">
+        <div class="card is-ok">
+          <div class="well"><span class="shot q-pillar"></span></div>
+          <div class="statusline"><span class="ok-note"><span class="dot"></span>In stock</span></div>
+          <div class="title">Pokemon TCG Tin Colecionavel</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">27,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+        <div class="card is-gone">
+          <div class="well"><span class="shot q-lowres pix"></span></div>
+          <div class="statusline"><span class="pill-gone">Out of stock</span></div>
+          <div class="title">Pokemon TCG Caderno Colecionador A5</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">5,49 EUR</span><span class="cta-off">+</span></div>
+        </div>
+      </div>
+
+    </div><!-- /feed -->
+
+    <div class="scrim"></div>
+
+    <nav class="pillnav">
+      <div class="navitem active"><span class="g-grid"><i></i><i></i><i></i><i></i></span></div>
+      <div class="navitem"><span class="g-bell"><i></i></span></div>
+      <div class="navitem"><span class="g-search"><i></i></span></div>
+      <div class="navitem"><span class="g-user"><i></i></span></div>
+    </nav>
+
+  </div>
+  </div>
+
+  <!-- ============================== NOTES ============================== -->
+  <div class="note">
+    <h2>How to read this screen</h2>
+
+    <div class="block">
+      <h3>The one question: NEW vs BACK IN STOCK</h3>
+      <p>Unchanged from light mode. Both are alerts, so both use the same reserved brand yellow
+         <code>#FFCB05</code> — the one token with <b>no dark variant at all</b>. They are separated
+         by <b>geometry and area</b>, not by a second colour.</p>
+      <div class="vs">
+        <div class="a"><b>NEW</b><br>Yellow <b>floods</b> the whole card.<br>Never seen before &rarr; the tile itself is the event.<br>Red badge <code>#FF3B30</code> — the only red in the app.</div>
+        <div class="b"><b>BACK IN STOCK</b><br>Yellow <b>frames</b> a dark card.<br>Seen before &rarr; a known card, re-activated.<br>Ribbon carries the elapsed stamp &#8634; 12 min ago.</div>
+      </div>
+      <p style="margin-top:10px">Yellow area still differs roughly 6&times;, so NEW outranks BACK IN
+         STOCK automatically. Dark mode <b>widens</b> the gap: full-strength yellow against a
+         <code>#0C0E14</code> page is a harder hit than against <code>#F7F8FC</code>.</p>
+    </div>
+
+    <div class="block">
+      <h3>Calm base</h3>
+      <p>Ordinary in-stock cards carry <b>no tint at all</b> — plain
+         <span class="swatch" style="background:#151924"></span><code>#151924</code>,
+         a 6&nbsp;px <span class="swatch" style="background:#2FD46F"></span><code>#2FD46F</code>
+         stock dot, and nothing else. The import-001 per-product tints
+         (<code>#16253A</code> / <code>#2A2413</code> / <code>#2C1919</code>) are
+         <b>retired from the feed</b>. Colour is meaning, not decoration.</p>
+      <p>Out of stock <b>recesses</b> rather than greys: it drops to the page colour
+         <span class="swatch" style="background:#0C0E14"></span><code>#0C0E14</code> held by a
+         2&nbsp;px <code>#1C2130</code> hairline, image greyscaled to 42%, price struck through,
+         and the near-white CTA is replaced by a hollow outline "watch" button.
+         Demoted, not deleted.</p>
+    </div>
+
+    <div class="block">
+      <h3>Why the CTA flips twice</h3>
+      <p>On every neutral card the CTA is a <span class="swatch" style="background:#F2F4FA"></span>
+         <code>#F2F4FA</code> disc with a <code>#0C0E14</code> glyph — the inverse of light mode,
+         and still the single highest-contrast mass on the card.</p>
+      <p>On the yellow NEW card a near-white disc would be the <i>weakest</i> element present, so
+         it flips again to <span class="swatch" style="background:#171200"></span><code>#171200</code>
+         with a <code>#FFCB05</code> glyph. Same two tokens, reversed. The rule is not
+         "the CTA is dark" or "the CTA is light" — it is <b>the CTA is always the furthest thing
+         from its own card surface</b>.</p>
+    </div>
+
+    <div class="block">
+      <h3>Structure and imagery</h3>
+      <p>Grouped by <b>collection / expansion</b> newest-first, header in
+         <code>#F4F6FB</code> over a dashed TCGdex symbol slot. Retailer is a colourless
+         outline <b>tag on the card</b> — the retailer is not a state, so it gets no colour.</p>
+      <p>Every image well is a fixed 72&nbsp;px box with the asset <i>contained</i>, never cropped
+         to fill. The wells are <code>#1C2130</code>, deliberately dark: the well only shows in the
+         pillarbox and letterbox bars, and six light rectangles would compete with the alert cards.
+         The six wells on screen show a portrait asset pillarboxed, a ~200&nbsp;px file upscaled to
+         mush, a 90&nbsp;px thumbnail marooned in dead space, a wide banner letterboxed, an
+         off-centre crop, and visible compression banding.</p>
+      <p>The last row is genuinely clipped by the device edge — infinite scroll, no pagination.</p>
+    </div>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- ========================= CARD ANATOMY ============================= -->
+<div class="anatomy">
+  <h2>Card anatomy — dark mode, four states</h2>
+  <p class="lede">Same markup, same grid, same slots, same rank order as the light twin. Only the
+    surface, the frame, the status slot and the CTA treatment change between states. Hex values are
+    taken verbatim from <code style="font-family:var(--mono)">.working/color-themes-1.html</code>
+    &rarr; variation 4 "Poke Bright (Held)", <b>dark</b> block. Rows marked in yellow are the
+    values that <b>invert</b> rather than swap relative to light mode.</p>
+
+  <div class="anrow">
+
+    <!-- ANATOMY 1 — NEW -->
+    <div class="ancol">
+      <div class="cap">State 01 &middot; loud</div>
+      <div class="capname">NEW</div>
+      <div class="caprole">First time this product has ever appeared at this retailer. Yellow floods the full card — identical surface hex to light mode, because #FFCB05 has no dark variant.</div>
+
+      <div class="big">
+        <div class="card is-new">
+          <div class="well"><span class="shot q-lowres pix"></span></div>
+          <div class="statusline"><span class="pill-new">New</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Elite Trainer Box</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">44,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+      </div>
+
+      <div class="tok">
+        <table>
+          <tr><td class="k">card surface</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">frame 2px</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">ribbon</td><td class="v none">none</td></tr>
+          <tr><td class="k">badge fill</td><td class="v"><span class="sw" style="background:#FF3B30"></span>#FF3B30</td></tr>
+          <tr><td class="k">badge text</td><td class="v"><span class="sw" style="background:#FFFFFF"></span>#FFFFFF</td></tr>
+          <tr><td class="k">title</td><td class="v"><span class="sw" style="background:#171200"></span>#171200</td></tr>
+          <tr class="flip"><td class="k">image well</td><td class="v"><span class="sw" style="background:#171200"></span>#171200</td></tr>
+          <tr><td class="k">retailer tag</td><td class="v">#171200 @ 24%</td></tr>
+          <tr class="flip"><td class="k">price chip</td><td class="v"><span class="sw" style="background:#F2F4FA"></span>#F2F4FA</td></tr>
+          <tr class="flip"><td class="k">CTA fill</td><td class="v"><span class="sw" style="background:#171200"></span>#171200</td></tr>
+          <tr class="flip"><td class="k">CTA glyph</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">yellow area</td><td class="v">100%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANATOMY 2 — BACK IN STOCK -->
+    <div class="ancol">
+      <div class="cap">State 02 &middot; loud</div>
+      <div class="capname">BACK IN STOCK</div>
+      <div class="caprole">Known product that sold out and has returned. Yellow wraps the card instead of replacing it, and the ribbon carries the elapsed-time stamp.</div>
+
+      <div class="big">
+        <div class="card is-back">
+          <div class="ribbon"><span class="rot">&#8634;</span>Back in stock<span class="el">&middot; 12 min ago</span></div>
+          <div class="well"><span class="shot q-pillar"></span></div>
+          <div class="statusline"><span class="back-note"><span class="rot">&#8634;</span>Returned 12 min ago</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Booster Bundle</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">27,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+      </div>
+
+      <div class="tok">
+        <table>
+          <tr><td class="k">card surface</td><td class="v"><span class="sw" style="background:#151924"></span>#151924</td></tr>
+          <tr><td class="k">frame 2px</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">ribbon fill</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">ribbon text</td><td class="v"><span class="sw" style="background:#171200"></span>#171200</td></tr>
+          <tr><td class="k">badge fill</td><td class="v none">none</td></tr>
+          <tr class="flip"><td class="k">elapsed note</td><td class="v"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td></tr>
+          <tr><td class="k">title</td><td class="v"><span class="sw" style="background:#F4F6FB"></span>#F4F6FB</td></tr>
+          <tr class="flip"><td class="k">image well</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130</td></tr>
+          <tr><td class="k">retailer tag</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130 outline</td></tr>
+          <tr><td class="k">price chip</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130</td></tr>
+          <tr class="flip"><td class="k">CTA fill</td><td class="v"><span class="sw" style="background:#F2F4FA"></span>#F2F4FA</td></tr>
+          <tr class="flip"><td class="k">CTA glyph</td><td class="v"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td></tr>
+          <tr><td class="k">yellow area</td><td class="v">~17%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANATOMY 3 — IN STOCK -->
+    <div class="ancol">
+      <div class="cap">State 03 &middot; calm</div>
+      <div class="capname">IN STOCK</div>
+      <div class="caprole">Ordinary browse card. Deliberately unremarkable so the two loud states stay rare. No tint, no frame, no ribbon.</div>
+
+      <div class="big">
+        <div class="card is-ok">
+          <div class="well"><span class="shot q-thumb pix"></span></div>
+          <div class="statusline"><span class="ok-note"><span class="dot"></span>In stock</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Booster Pack</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">5,49 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+      </div>
+
+      <div class="tok">
+        <table>
+          <tr><td class="k">card surface</td><td class="v"><span class="sw" style="background:#151924"></span>#151924</td></tr>
+          <tr><td class="k">frame</td><td class="v none">none</td></tr>
+          <tr><td class="k">ribbon</td><td class="v none">none</td></tr>
+          <tr><td class="k">stock dot</td><td class="v"><span class="sw" style="background:#2FD46F"></span>#2FD46F</td></tr>
+          <tr><td class="k">status text</td><td class="v"><span class="sw" style="background:#B3BACB"></span>#B3BACB</td></tr>
+          <tr><td class="k">title</td><td class="v"><span class="sw" style="background:#F4F6FB"></span>#F4F6FB</td></tr>
+          <tr class="flip"><td class="k">image well</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130</td></tr>
+          <tr><td class="k">retailer tag</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130 outline</td></tr>
+          <tr><td class="k">tag text</td><td class="v"><span class="sw" style="background:#6E7688"></span>#6E7688</td></tr>
+          <tr><td class="k">price chip</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130</td></tr>
+          <tr class="flip"><td class="k">CTA fill</td><td class="v"><span class="sw" style="background:#F2F4FA"></span>#F2F4FA</td></tr>
+          <tr class="flip"><td class="k">CTA glyph</td><td class="v"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td></tr>
+          <tr><td class="k">yellow area</td><td class="v">0%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANATOMY 4 — OUT OF STOCK -->
+    <div class="ancol">
+      <div class="cap">State 04 &middot; demoted</div>
+      <div class="capname">OUT OF STOCK</div>
+      <div class="caprole">Visible for browsing but never alerted on. In dark mode it RECESSES to page level rather than greying up, so it still reads as the lowest tile on screen.</div>
+
+      <div class="big">
+        <div class="card is-gone">
+          <div class="well"><span class="shot q-letter"></span></div>
+          <div class="statusline"><span class="pill-gone">Out of stock</span></div>
+          <div class="title">Pokemon TCG: Mega Evolution Premium Collection</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">24,99 EUR</span><span class="cta-off">+</span></div>
+        </div>
+      </div>
+
+      <div class="tok">
+        <table>
+          <tr class="flip"><td class="k">card surface</td><td class="v"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td></tr>
+          <tr class="flip"><td class="k">frame 2px</td><td class="v"><span class="sw" style="background:#1C2130"></span>#1C2130</td></tr>
+          <tr><td class="k">ribbon</td><td class="v none">none</td></tr>
+          <tr><td class="k">status pill</td><td class="v"><span class="sw" style="background:#5E6678"></span>#5E6678 outline</td></tr>
+          <tr><td class="k">title</td><td class="v"><span class="sw" style="background:#5E6678"></span>#5E6678</td></tr>
+          <tr class="flip"><td class="k">image well</td><td class="v"><span class="sw" style="background:#151924"></span>#151924</td></tr>
+          <tr><td class="k">image filter</td><td class="v">grey / 42%</td></tr>
+          <tr><td class="k">retailer tag</td><td class="v"><span class="sw" style="background:#5E6678"></span>#5E6678 outline</td></tr>
+          <tr><td class="k">price chip</td><td class="v"><span class="sw" style="background:#5E6678"></span>#5E6678 struck</td></tr>
+          <tr><td class="k">CTA</td><td class="v"><span class="sw" style="background:#5E6678"></span>#5E6678 outline</td></tr>
+          <tr><td class="k">yellow area</td><td class="v">0%</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== TOKEN LEDGER ===================== -->
+  <div class="ledger">
+    <h3>Dark palette ledger — Poke Bright (Held), .v4.dark</h3>
+    <table>
+      <tr>
+        <th style="width:24%">Role</th>
+        <th style="width:20%">Token</th>
+        <th style="width:16%">Dark</th>
+        <th style="width:16%">Light twin</th>
+        <th>Relationship</th>
+      </tr>
+      <tr><td class="n">Page background</td><td>surface.page</td><td class="t"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td><td class="t">#F7F8FC</td><td>Straight swap</td></tr>
+      <tr><td class="n">Card surface</td><td>surface.card</td><td class="t"><span class="sw" style="background:#151924"></span>#151924</td><td class="t">#FFFFFF</td><td>Straight swap</td></tr>
+      <tr><td class="n">Primary text</td><td>text.heading</td><td class="t"><span class="sw" style="background:#F4F6FB"></span>#F4F6FB</td><td class="t">#14161C</td><td>Straight swap</td></tr>
+      <tr><td class="n">Secondary text</td><td>text.body</td><td class="t"><span class="sw" style="background:#B3BACB"></span>#B3BACB</td><td class="t">#3E4453</td><td>Straight swap</td></tr>
+      <tr><td class="n">Muted text</td><td>text.muted</td><td class="t"><span class="sw" style="background:#6E7688"></span>#6E7688</td><td class="t">#8A90A0</td><td>Straight swap</td></tr>
+      <tr><td class="n">Container / price chip</td><td>price.container</td><td class="t"><span class="sw" style="background:#1C2130"></span>#1C2130</td><td class="t">#EDF0F7</td><td>Straight swap</td></tr>
+      <tr><td class="n">CTA fill</td><td>accent.action</td><td class="t"><span class="sw" style="background:#F2F4FA"></span>#F2F4FA</td><td class="t">#14161C</td><td><b style="color:#FFCB05">Inverts</b> — near-white disc</td></tr>
+      <tr><td class="n">CTA glyph</td><td>accent.actionText</td><td class="t"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td><td class="t">#FFFFFF</td><td><b style="color:#FFCB05">Inverts</b></td></tr>
+      <tr class="sep"><td class="n">STATE 1 &mdash; NEW surface</td><td>alert.loudSurface</td><td class="t"><span class="sw" style="background:#FFCB05"></span>#FFCB05</td><td class="t">#FFCB05</td><td>Identical &mdash; reserved, no dark variant</td></tr>
+      <tr><td class="n">NEW text / on-yellow</td><td>alert.loudText</td><td class="t"><span class="sw" style="background:#171200"></span>#171200</td><td class="t">#1A1400</td><td>Straight swap</td></tr>
+      <tr><td class="n">NEW badge</td><td>alert.badge</td><td class="t"><span class="sw" style="background:#FF3B30"></span>#FF3B30</td><td class="t">#EE1515</td><td>Dark counterpart of the one red</td></tr>
+      <tr><td class="n">STATE 2 &mdash; BACK IN STOCK surface</td><td>surface.card</td><td class="t"><span class="sw" style="background:#151924"></span>#151924</td><td class="t">#FFFFFF</td><td>Neutral card, framed #FFCB05</td></tr>
+      <tr><td class="n">STATE 3 &mdash; IN STOCK dot</td><td>stock.available</td><td class="t"><span class="sw" style="background:#2FD46F"></span>#2FD46F</td><td class="t">#12A150</td><td>Straight swap</td></tr>
+      <tr><td class="n">STATE 4 &mdash; OUT OF STOCK surface</td><td>surface.page</td><td class="t"><span class="sw" style="background:#0C0E14"></span>#0C0E14</td><td class="t">#EDF0F7</td><td><b style="color:#FFCB05">Inverts</b> &mdash; recesses instead of greying</td></tr>
+      <tr><td class="n">OUT OF STOCK hairline + text</td><td>price.container / stock.gone</td><td class="t"><span class="sw" style="background:#1C2130"></span>#1C2130 / <span class="sw" style="background:#5E6678"></span>#5E6678</td><td class="t">&mdash; / #A8AEBD</td><td>2px frame, 42% greyscale image</td></tr>
+      <tr class="sep"><td class="n">Collection header</td><td>group.header</td><td class="t"><span class="sw" style="background:#858DA0"></span>#858DA0</td><td class="t">#5B6274</td><td>Straight swap</td></tr>
+      <tr><td class="n">Affiliate disclosure</td><td>disclosure.text</td><td class="t"><span class="sw" style="background:#5E6678"></span>#5E6678</td><td class="t">#99A0B0</td><td>Straight swap</td></tr>
+      <tr><td class="n">Retired per-product tints</td><td>surface.cardTintA/B/C</td><td class="t">#16253A / #2A2413 / #2C1919</td><td class="t">#E3F0FF / #FFF1CC / #FFE4E4</td><td>Unused &mdash; traceability only</td></tr>
+    </table>
+  </div>
+
+  <div class="footnote">
+    <h3>What is constant across both modes</h3>
+    <p><b>Geometry:</b> 22&nbsp;px card radius, 14&nbsp;px image-well radius, fixed 72&nbsp;px well,
+       2-line clamped title, colourless retailer tag, pill price chip, 30&nbsp;px circular CTA,
+       2&nbsp;px frame slot. Nothing reflows between states or between modes, so a scanning eye
+       only ever has to notice the colour and the frame.</p>
+    <p><b>Reserved colours:</b> <code>#FFCB05</code> appears on NEW and BACK IN STOCK only and
+       appears nowhere else on this screen. <code>#FF3B30</code> appears on the NEW badge only —
+       it is the dark counterpart of the light mode's <code>#EE1515</code>, and remains the app's
+       only red. <code>#F2F4FA</code> is the sole high-contrast accent (CTAs, active nav, filter
+       button). Everything else is neutral.</p>
+    <p><b>Retired:</b> per-product tints <code>#16253A</code>, <code>#2A2413</code>,
+       <code>#2C1919</code> from import 001. Kept in the token file for traceability, unused in the
+       feed, per the "tint encodes state, not identity" decision.</p>
+    <p><b>Night-time rationale:</b> the app fires restock notifications at any hour. A user opening
+       the feed at 02:00 gets a <code>#0C0E14</code> page rather than a full-screen white flash —
+       but the alert itself is undimmed. Yellow is never desaturated for dark mode, because the
+       whole point of the token is that it is the one thing allowed to be loud.</p>
+  </div>
+</div>
+
+</body>
+</html>

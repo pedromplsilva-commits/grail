@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pokémon TCG Watcher</title>
+<!-- Added to the home screen the status bar sits over the page, so the app bar owes it room; the
+     theme colour is surface.page so the gap reads as the feed continuing, not as a seam. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F7F8FC">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<div class="app">
+
+<div class="home" id="home">
+
+  <header class="appbar">
+    <div>
+      <h1>Watching</h1>
+      <div class="sub" id="sub">Loading…</div>
+    </div>
+    <!-- Preferences, not filtering. Collection filtering is reached from the chip below, which is
+         also where the current filter state is already shown. -->
+    <button class="profile-btn" type="button" id="profilebtn" aria-label="Preferences"><span class="g-user"><i></i></span></button>
+  </header>
+
+  <div class="fstrip">
+    <button class="fchip on" type="button" id="collchip" disabled>All collections</button>
+    <button class="fchip" type="button">Sort <span class="cv">Newest</span></button>
+    <button class="fchip ghost" type="button" id="instock" aria-pressed="false">In stock only</button>
+  </div>
+
+  <main class="feed" id="feed" aria-busy="true"></main>
+
+</div>
+
+<!-- Product detail is a page, not a sheet (operator decision 2026-10-06). It replaces the feed
+     rather than sitting over it: the feed answers *what exists*, this answers *where from and at
+     what price*, and those are two destinations, not one screen with a drawer. It also matches
+     what the mobile app already does — expo-router pushes this as a full stack screen. -->
+<main class="page" id="page" hidden>
+  <header class="pbar">
+    <button class="pback" type="button" id="pback" aria-label="Back to feed">&#8249;</button>
+    <div class="pbartitle" id="pbartitle"></div>
+  </header>
+  <div class="pbody" id="pbody"></div>
+</main>
+
+  <!-- The sheet has one tenant now: the collections filter. -->
+  <button class="sheet-scrim" id="scrim" type="button" hidden aria-label="Close"></button>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Collections" hidden>
+    <div class="grabber" aria-hidden="true"></div>
+    <div class="sheetbar" id="sheetbar"></div>
+    <div class="slist" id="slist"></div>
+  </section>
+
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

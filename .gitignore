@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Expo / React Native
+mobile/.expo/
+mobile/ios/
+mobile/android/
+mobile/dist/
+mobile/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Logs
+*.log
+npm-debug.*
+
+# OS
+.DS_Store
+
+# Env
+.env
+.env.local

@@ -1,0 +1,1376 @@
+{
+  "printRun": "JA",
+  "locale": "ja",
+  "fetchedAt": "2026-09-30T09:38:57.215Z",
+  "series": [
+    {
+      "id": "PMCG",
+      "name": "ポケットモンスターカードゲーム",
+      "printRun": "JA"
+    },
+    {
+      "id": "neo",
+      "name": "ポケモンカード★neo",
+      "printRun": "JA"
+    },
+    {
+      "id": "VS",
+      "name": "VS",
+      "printRun": "JA"
+    },
+    {
+      "id": "web",
+      "name": "web",
+      "printRun": "JA"
+    },
+    {
+      "id": "e",
+      "name": "ポケモンカードe",
+      "printRun": "JA"
+    },
+    {
+      "id": "ADV",
+      "name": "ADV",
+      "printRun": "JA"
+    },
+    {
+      "id": "PCG",
+      "name": "PCG",
+      "printRun": "JA"
+    },
+    {
+      "id": "L",
+      "name": "LEGEND",
+      "printRun": "JA"
+    },
+    {
+      "id": "XY",
+      "name": "XY",
+      "printRun": "JA"
+    },
+    {
+      "id": "XYb",
+      "name": "XY BREAK",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM",
+      "name": "サン＆ムーン",
+      "printRun": "JA"
+    },
+    {
+      "id": "S",
+      "name": "剣と盾",
+      "printRun": "JA"
+    },
+    {
+      "id": "M",
+      "name": "ポケモンカードゲーム MEGA",
+      "printRun": "JA"
+    },
+    {
+      "id": "SV",
+      "name": "ポケモンカードゲーム スカーレット&バイオレット",
+      "printRun": "JA"
+    }
+  ],
+  "sets": [
+    {
+      "id": "PMCG1",
+      "name": "拡張パック",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1996-10-20"
+    },
+    {
+      "id": "PMCG2",
+      "name": "ポケモンジャングル",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1997-03-05"
+    },
+    {
+      "id": "PMCG3",
+      "name": "化石の秘密",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1997-06-21"
+    },
+    {
+      "id": "PMCG4",
+      "name": "ロケット団",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1997-11-21"
+    },
+    {
+      "id": "PMCG5",
+      "name": "リーダーズスタジアム",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1998-10-24"
+    },
+    {
+      "id": "PMCG6",
+      "name": "闇からの挑戦",
+      "seriesId": "PMCG",
+      "printRun": "JA",
+      "releaseDate": "1999-06-25"
+    },
+    {
+      "id": "neo1",
+      "name": "金、銀、新世界へ...",
+      "seriesId": "neo",
+      "printRun": "JA",
+      "releaseDate": "2000-02-04"
+    },
+    {
+      "id": "neo2",
+      "name": "遺跡をこえて...",
+      "seriesId": "neo",
+      "printRun": "JA",
+      "releaseDate": "2000-07-07"
+    },
+    {
+      "id": "neo3",
+      "name": "めざめる伝説",
+      "seriesId": "neo",
+      "printRun": "JA",
+      "releaseDate": "2000-11-23"
+    },
+    {
+      "id": "neo4",
+      "name": "闇、そして光へ...",
+      "seriesId": "neo",
+      "printRun": "JA",
+      "releaseDate": "2001-04-20"
+    },
+    {
+      "id": "VS1",
+      "name": "ポケモンカード★VS",
+      "seriesId": "VS",
+      "printRun": "JA",
+      "releaseDate": "2001-07-19"
+    },
+    {
+      "id": "web1",
+      "name": "ポケモンカード★web",
+      "seriesId": "web",
+      "printRun": "JA",
+      "releaseDate": "2001-10-20"
+    },
+    {
+      "id": "E1",
+      "name": "基本拡張パック",
+      "seriesId": "e",
+      "printRun": "JA",
+      "releaseDate": "2001-12-01"
+    },
+    {
+      "id": "E2",
+      "name": "地図にない町",
+      "seriesId": "e",
+      "printRun": "JA",
+      "releaseDate": "2002-03-08"
+    },
+    {
+      "id": "E3",
+      "name": "海からの風",
+      "seriesId": "e",
+      "printRun": "JA",
+      "releaseDate": "2002-05-24"
+    },
+    {
+      "id": "E4",
+      "name": "裂けた大地",
+      "seriesId": "e",
+      "printRun": "JA",
+      "releaseDate": "2002-08-23"
+    },
+    {
+      "id": "E5",
+      "name": "神秘なる山",
+      "seriesId": "e",
+      "printRun": "JA",
+      "releaseDate": "2002-10-04"
+    },
+    {
+      "id": "ADV1",
+      "name": "拡張パック",
+      "seriesId": "ADV",
+      "printRun": "JA",
+      "releaseDate": "2003-01-31"
+    },
+    {
+      "id": "ADV2",
+      "name": "砂漠のきせき",
+      "seriesId": "ADV",
+      "printRun": "JA",
+      "releaseDate": "2003-04-18"
+    },
+    {
+      "id": "ADV3",
+      "name": "天空の覇者",
+      "seriesId": "ADV",
+      "printRun": "JA",
+      "releaseDate": "2003-06-25"
+    },
+    {
+      "id": "ADV4",
+      "name": "強化拡張パックex1マグマVSアクア ふたつの野望",
+      "seriesId": "ADV",
+      "printRun": "JA",
+      "releaseDate": "2003-10-24"
+    },
+    {
+      "id": "ADV5",
+      "name": "とかれた封印",
+      "seriesId": "ADV",
+      "printRun": "JA",
+      "releaseDate": "2004-01-16"
+    },
+    {
+      "id": "PCG1",
+      "name": "伝説の飛翔",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2004-04-09"
+    },
+    {
+      "id": "PCG2",
+      "name": "蒼空の激突",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2004-07-01"
+    },
+    {
+      "id": "PCG3",
+      "name": "ロケット団の逆襲",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2004-10-15"
+    },
+    {
+      "id": "PCG4",
+      "name": "金の空、銀の海",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2005-04-08"
+    },
+    {
+      "id": "PCG5",
+      "name": "まぼろしの森",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2005-06-30"
+    },
+    {
+      "id": "PCG6",
+      "name": "ホロンの研究塔",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2005-10-28"
+    },
+    {
+      "id": "PCG7",
+      "name": "ホロンの幻影",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2006-01-27"
+    },
+    {
+      "id": "PCG8",
+      "name": "きせきの結晶",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2006-03-10"
+    },
+    {
+      "id": "PCG9",
+      "name": "さいはての攻防",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2006-06-29"
+    },
+    {
+      "id": "PCG10",
+      "name": "ワールドチャンピオンズパック",
+      "seriesId": "PCG",
+      "printRun": "JA",
+      "releaseDate": "2007-07-05"
+    },
+    {
+      "id": "L1a",
+      "name": "ハートゴールドコレクション",
+      "seriesId": "L",
+      "printRun": "JA",
+      "releaseDate": "2009-10-09"
+    },
+    {
+      "id": "L1b",
+      "name": "ソウルシルバーコレクション",
+      "seriesId": "L",
+      "printRun": "JA",
+      "releaseDate": "2009-10-09"
+    },
+    {
+      "id": "L2",
+      "name": "よみがえる伝説",
+      "seriesId": "L",
+      "printRun": "JA",
+      "releaseDate": "2010-02-11"
+    },
+    {
+      "id": "LL",
+      "name": "強化パック ロストリンク",
+      "seriesId": "L",
+      "printRun": "JA",
+      "releaseDate": "2010-04-16"
+    },
+    {
+      "id": "L3",
+      "name": "頂上大激突",
+      "seriesId": "L",
+      "printRun": "JA",
+      "releaseDate": "2010-07-08"
+    },
+    {
+      "id": "XY1a",
+      "name": "コレクションX",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2013-12-13"
+    },
+    {
+      "id": "XY1b",
+      "name": "コレクションY",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2013-12-13"
+    },
+    {
+      "id": "XY2",
+      "name": "ワイルドブレイズ",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2014-03-15"
+    },
+    {
+      "id": "XY4",
+      "name": "ファントムゲート",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2014-09-13"
+    },
+    {
+      "id": "XY3",
+      "name": "ライジングフィスト",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2014-09-13"
+    },
+    {
+      "id": "XY5b",
+      "name": "タイダルストーム",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2014-12-13"
+    },
+    {
+      "id": "XY5a",
+      "name": "ガイアボルケーノ",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2014-12-13"
+    },
+    {
+      "id": "CP1",
+      "name": "マグマ団VSアクア団 ダブルクライシス",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2015-01-30"
+    },
+    {
+      "id": "XY6",
+      "name": "エメラルドブレイク",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2015-03-14"
+    },
+    {
+      "id": "XY7",
+      "name": "バンデットリング",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2015-06-20"
+    },
+    {
+      "id": "CP2",
+      "name": "伝説キラコレクション",
+      "seriesId": "XY",
+      "printRun": "JA",
+      "releaseDate": "2015-07-18"
+    },
+    {
+      "id": "XY8b",
+      "name": "赤い閃光",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2015-09-26"
+    },
+    {
+      "id": "XY8a",
+      "name": "青い衝撃",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2015-09-26"
+    },
+    {
+      "id": "XY9",
+      "name": "破天の怒り",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2015-12-11"
+    },
+    {
+      "id": "CP3",
+      "name": "ポケキュンコレクション",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-01-29"
+    },
+    {
+      "id": "XY10",
+      "name": "めざめる超王",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-03-18"
+    },
+    {
+      "id": "CP4",
+      "name": "プレミアムチャンピオンパック EX×M×BREAK",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-04-16"
+    },
+    {
+      "id": "XY11a",
+      "name": "爆熱の闘士",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-06-17"
+    },
+    {
+      "id": "XY11b",
+      "name": "冷酷の反逆者",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-06-17"
+    },
+    {
+      "id": "CP5",
+      "name": "冷酷の反逆者",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-07-16"
+    },
+    {
+      "id": "CP6",
+      "name": "ポケットモンスターカードゲーム 拡張パック 20th Anniversary",
+      "seriesId": "XYb",
+      "printRun": "JA",
+      "releaseDate": "2016-09-16"
+    },
+    {
+      "id": "SM0",
+      "name": "ピカチュウと新しい仲間たち",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2016-11-18"
+    },
+    {
+      "id": "SM1S",
+      "name": "コレクションサン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2016-12-09"
+    },
+    {
+      "id": "SM1M",
+      "name": "コレクションムーン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2016-12-09"
+    },
+    {
+      "id": "SM1+",
+      "name": "サン＆ムーン",
+      "seriesId": "SM",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM2K",
+      "name": "キミを待つ島々",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-03-17"
+    },
+    {
+      "id": "SM2L",
+      "name": "アローラの月光",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-03-17"
+    },
+    {
+      "id": "sm2+",
+      "name": "新たなる試練の向こう",
+      "seriesId": "SM",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM3H",
+      "name": "闘う虹を見たか",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-06-16"
+    },
+    {
+      "id": "SM3N",
+      "name": "光を喰らう闇",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-06-16"
+    },
+    {
+      "id": "SM3+",
+      "name": "ひかる伝説",
+      "seriesId": "SM",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM4A",
+      "name": "超次元の暴獣",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-09-15"
+    },
+    {
+      "id": "SM4S",
+      "name": "覚醒の勇者",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-09-15"
+    },
+    {
+      "id": "SM4+",
+      "name": "GXバトルブースト",
+      "seriesId": "SM",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM5M",
+      "name": "ウルトラムーン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-12-08"
+    },
+    {
+      "id": "SM5S",
+      "name": "ウルトラサン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-12-08"
+    },
+    {
+      "id": "SM5+",
+      "name": "ウルトラフォース",
+      "seriesId": "SM",
+      "printRun": "JA"
+    },
+    {
+      "id": "SM6",
+      "name": "禁断の光",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-03-02"
+    },
+    {
+      "id": "SM6a",
+      "name": "ドラゴンストーム",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-04-06"
+    },
+    {
+      "id": "SM6b",
+      "name": "チャンピオンロード",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-05-30"
+    },
+    {
+      "id": "SM7",
+      "name": "裂空のカリスマ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-06-01"
+    },
+    {
+      "id": "SM7a",
+      "name": "迅雷スパーク",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-08-03"
+    },
+    {
+      "id": "SM7b",
+      "name": "フェアリーライズ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-08-03"
+    },
+    {
+      "id": "SM8",
+      "name": "超爆インパクト",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-09-07"
+    },
+    {
+      "id": "SM8b",
+      "name": "GXウルトラシャイニー",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-10-05"
+    },
+    {
+      "id": "SM8a",
+      "name": "ダークオーダー",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-10-05"
+    },
+    {
+      "id": "SM9",
+      "name": "タッグボルト",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-12-07"
+    },
+    {
+      "id": "SM9a",
+      "name": "ナイトユニゾン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-01-11"
+    },
+    {
+      "id": "SM9b",
+      "name": "フルメタルウォール",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-02-01"
+    },
+    {
+      "id": "SM10",
+      "name": "ダブルブレイズ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-03-01"
+    },
+    {
+      "id": "SM10a",
+      "name": "ジージーエンド",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-04-05"
+    },
+    {
+      "id": "SM10b",
+      "name": "スカイレジェンド",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-04-26"
+    },
+    {
+      "id": "SMP2",
+      "name": "名探偵ピカチュウ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-04-26"
+    },
+    {
+      "id": "SM11",
+      "name": "ミラクルツイン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-05-31"
+    },
+    {
+      "id": "SM11a",
+      "name": "リミックスバウト",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-07-05"
+    },
+    {
+      "id": "SM11b",
+      "name": "ドリームリーグ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-08-02"
+    },
+    {
+      "id": "SM12",
+      "name": "オルタージェネシス",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-09-06"
+    },
+    {
+      "id": "SM12a",
+      "name": "TAG TEAM GX タッグオールスターズ",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2019-10-04"
+    },
+    {
+      "id": "SM2p",
+      "name": "新たなる試練の向こう",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-04-21"
+    },
+    {
+      "id": "SM3p",
+      "name": "ひかる伝説",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-07-15"
+    },
+    {
+      "id": "SM4p",
+      "name": "GXバトルブースト",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-10-20"
+    },
+    {
+      "id": "SM1p",
+      "name": "サン＆ムーン",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2017-01-27"
+    },
+    {
+      "id": "SM5p",
+      "name": "ウルトラフォース",
+      "seriesId": "SM",
+      "printRun": "JA",
+      "releaseDate": "2018-01-19"
+    },
+    {
+      "id": "S1H",
+      "name": "シールド",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2019-12-06"
+    },
+    {
+      "id": "S1W",
+      "name": "ソード",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2019-12-06"
+    },
+    {
+      "id": "S1a",
+      "name": "VMAXライジング",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-02-07"
+    },
+    {
+      "id": "S2",
+      "name": "反逆クラッシュ",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-03-06"
+    },
+    {
+      "id": "S3",
+      "name": "ムゲンゾーン",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-06-05"
+    },
+    {
+      "id": "S3a",
+      "name": "伝説の鼓動",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-07-10"
+    },
+    {
+      "id": "CS4",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS4b",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS1a",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS4Da",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS3b",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS2a",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS1b",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS3a",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS3D",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CSA",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS1.5",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS4a",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS2b",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS2.5",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "CS3.5",
+      "name": "トリプレットビート",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "S10b",
+      "name": "Pokémon GO",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-06-17"
+    },
+    {
+      "id": "S12a",
+      "name": "VSTARユニバース",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-12-02"
+    },
+    {
+      "id": "S4a",
+      "name": "シャイニースターV",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-11-20"
+    },
+    {
+      "id": "S9a",
+      "name": "バトルリージョン",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-02-25"
+    },
+    {
+      "id": "S2a",
+      "name": "爆炎ウォーカー",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-04-24"
+    },
+    {
+      "id": "S4",
+      "name": "仰天のボルテッカー",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2020-09-18"
+    },
+    {
+      "id": "S10P",
+      "name": "スペースジャグラー",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-04-08"
+    },
+    {
+      "id": "S10a",
+      "name": "ダークファンタズマ",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-05-13"
+    },
+    {
+      "id": "S6a",
+      "name": "イーブイヒーローズ",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-05-28"
+    },
+    {
+      "id": "S8b",
+      "name": "VMAXクライマックス",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-12-03"
+    },
+    {
+      "id": "S6H",
+      "name": "白銀のランス",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-04-23"
+    },
+    {
+      "id": "S8",
+      "name": "フュージョンアーツ",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-09-24"
+    },
+    {
+      "id": "S6K",
+      "name": "漆黒のガイスト",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-04-23"
+    },
+    {
+      "id": "S11a",
+      "name": "白熱のアルカナ",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-09-02"
+    },
+    {
+      "id": "S5I",
+      "name": "一撃マスター",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-01-22"
+    },
+    {
+      "id": "S11",
+      "name": "ロストアビス",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-07-15"
+    },
+    {
+      "id": "S5a",
+      "name": "双璧のファイター",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-03-19"
+    },
+    {
+      "id": "S5R",
+      "name": "連撃マスター",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-01-22"
+    },
+    {
+      "id": "S8a",
+      "name": "25th アニバーサリーコレクション",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-10-22"
+    },
+    {
+      "id": "S10D",
+      "name": "タイムゲイザー",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-04-08"
+    },
+    {
+      "id": "S9",
+      "name": "スターバース",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-01-14"
+    },
+    {
+      "id": "S7D",
+      "name": "摩天パーフェクト",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-07-09"
+    },
+    {
+      "id": "S7R",
+      "name": "蒼空ストリーム",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2021-07-09"
+    },
+    {
+      "id": "S12",
+      "name": "パラダイムトリガー",
+      "seriesId": "S",
+      "printRun": "JA",
+      "releaseDate": "2022-10-21"
+    },
+    {
+      "id": "M3",
+      "name": "ムニキスゼロ",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-01-23"
+    },
+    {
+      "id": "M-P",
+      "name": "メガ プロモカード",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-07-28"
+    },
+    {
+      "id": "M4",
+      "name": "ニンジャスピナー",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-03-13"
+    },
+    {
+      "id": "M1L",
+      "name": "メガブレイブ",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-08-01"
+    },
+    {
+      "id": "M2",
+      "name": "インフェルノX",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-09-26"
+    },
+    {
+      "id": "M1S",
+      "name": "メガシンフォニア",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-08-01"
+    },
+    {
+      "id": "M6",
+      "name": "ストームエメラルダ",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-07-31"
+    },
+    {
+      "id": "MF",
+      "name": "30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-09-16"
+    },
+    {
+      "id": "M6a",
+      "name": "30th CELEBRATION",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-09-16"
+    },
+    {
+      "id": "M2a",
+      "name": "MEGAドリームex",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-11-28"
+    },
+    {
+      "id": "M5",
+      "name": "アビスアイ",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2026-05-22"
+    },
+    {
+      "id": "MC",
+      "name": "スタートデッキ100 バトルコレクション",
+      "seriesId": "M",
+      "printRun": "JA",
+      "releaseDate": "2025-12-19"
+    },
+    {
+      "id": "SV1V",
+      "name": "バイオレットex",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-01-20"
+    },
+    {
+      "id": "SV5M",
+      "name": "サイバージャッジ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-01-26"
+    },
+    {
+      "id": "SV7",
+      "name": "ステラミラクル",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-07-19"
+    },
+    {
+      "id": "SV11W",
+      "name": "ホワイトフレア",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2025-06-06"
+    },
+    {
+      "id": "SV2P",
+      "name": "スノーハザード",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-04-14"
+    },
+    {
+      "id": "SV9a",
+      "name": "熱風のアリーナ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2025-03-14"
+    },
+    {
+      "id": "SVK",
+      "name": "デッキビルドBOX ステラミラクル",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-07-19"
+    },
+    {
+      "id": "SV1S",
+      "name": "スカーレットex",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-01-20"
+    },
+    {
+      "id": "SV4M",
+      "name": "未来の一閃",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-10-27"
+    },
+    {
+      "id": "SV9",
+      "name": "バトルパートナーズ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2025-01-24"
+    },
+    {
+      "id": "SV5K",
+      "name": "ワイルドフォース",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-01-26"
+    },
+    {
+      "id": "SV8a",
+      "name": "テラスタルフェスex",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-12-06"
+    },
+    {
+      "id": "SVLS",
+      "name": "スターターセット テラスタイプ：ステラ ソウブレイズex",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-08-30"
+    },
+    {
+      "id": "SV3a",
+      "name": "レイジングサーフ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-09-22"
+    },
+    {
+      "id": "SV1a",
+      "name": "トリプレットビート",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-03-10"
+    },
+    {
+      "id": "SV8",
+      "name": "超電ブレイカー",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-10-18"
+    },
+    {
+      "id": "SV-P",
+      "name": "スカーレット&バイオレット プロモカード",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2022-11-29"
+    },
+    {
+      "id": "SV11B",
+      "name": "ブラックボルト",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2025-06-06"
+    },
+    {
+      "id": "SV10",
+      "name": "ロケット団の栄光",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2025-04-18"
+    },
+    {
+      "id": "SV2D",
+      "name": "クレイバースト",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-04-14"
+    },
+    {
+      "id": "SV6",
+      "name": "変幻の仮面",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-04-26"
+    },
+    {
+      "id": "SV2a",
+      "name": "ポケモンカード151",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-06-16"
+    },
+    {
+      "id": "SV3",
+      "name": "黒炎の支配者",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-07-28"
+    },
+    {
+      "id": "SVLN",
+      "name": "スターターセット テラスタイプ：ステラ ニンフィアex",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-08-30"
+    },
+    {
+      "id": "SV4a",
+      "name": "レイジングサーフ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-12-01"
+    },
+    {
+      "id": "SV4K",
+      "name": "古代の咆哮",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2023-10-27"
+    },
+    {
+      "id": "SV6a",
+      "name": "ナイトワンダラー",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-06-07"
+    },
+    {
+      "id": "SV5a",
+      "name": "クリムゾンヘイズ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-03-22"
+    },
+    {
+      "id": "SV7a",
+      "name": "楽園ドラゴーナ",
+      "seriesId": "SV",
+      "printRun": "JA",
+      "releaseDate": "2024-09-13"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+[Unit]
+Description=Pokemon TCG Watcher — retailer crawl loop
+Documentation=file:///opt/tcg-watcher/deploy/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tcgwatcher
+Group=tcgwatcher
+WorkingDirectory=/opt/tcg-watcher
+
+# A service, not a timer. `watch.ts` already owns its own cadence — refresh every 10 minutes,
+# full discovery every 6 hours — and holds the resolver in memory across passes rather than
+# re-reading the reference data each time. A systemd timer would fight both of those.
+ExecStart=/usr/bin/node /opt/tcg-watcher/scripts/watch.ts
+Environment=NODE_ENV=production
+
+# SIGINT, not SIGTERM: the loop traps it to finish the pass in flight so a snapshot is never left
+# half-written. Give it room to land before systemd escalates to SIGKILL.
+KillSignal=SIGINT
+TimeoutStopSec=120
+
+Restart=always
+RestartSec=30
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+ReadWritePaths=/opt/tcg-watcher/data
+
+[Install]
+WantedBy=multi-user.target

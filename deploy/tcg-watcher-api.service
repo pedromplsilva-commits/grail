@@ -1,0 +1,41 @@
+[Unit]
+Description=Pokemon TCG Watcher — API
+Documentation=file:///opt/tcg-watcher/deploy/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tcgwatcher
+Group=tcgwatcher
+WorkingDirectory=/opt/tcg-watcher
+
+# No build step and no dependencies to install — Node 24 type-strips the TypeScript at startup.
+ExecStart=/usr/bin/node /opt/tcg-watcher/scripts/serve.ts
+Environment=NODE_ENV=production
+Environment=PORT=4317
+
+Restart=always
+RestartSec=3
+# Five restarts inside a minute means it is failing on startup, not crashing under load; stop and
+# let the logs be read rather than hammering a broken config forever.
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+# This process answers unauthenticated writes from the internet, so give it as little of the
+# machine as it can run with. It needs exactly one writable directory: its own data/.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+ReadWritePaths=/opt/tcg-watcher/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,77 @@
+POKÉMON TCG WATCHER — the part that runs on a Mac
+==================================================
+
+This folder is the "watcher". It checks the shops and answers your phone.
+Keep it on the Mac that stays switched on.
+
+
+WHAT TO DO
+----------
+
+1. Put this whole folder somewhere sensible on that Mac.
+   Your Documents folder is fine.
+
+2. Open it and double-click:  Start Watcher
+
+3. A black window opens. Leave it open. That window IS the watcher —
+   while it is open, the watcher is running.
+
+4. The window shows an address that looks like:
+
+       http://192.168.68.104:4317
+
+   Write it down. Your phone needs it.
+
+
+IF MACOS REFUSES TO OPEN IT
+---------------------------
+
+The first time, macOS will probably say it "cannot be opened because it
+is from an unidentified developer", or just do nothing.
+
+That is normal for any file that arrived from another Mac. To get past it:
+
+    Right-click (or Control-click) on  Start Watcher
+    Choose  Open
+    Click  Open  in the box that appears
+
+You only do that once. After that, double-clicking works.
+
+
+IF IT SAYS NODE IS NOT INSTALLED
+--------------------------------
+
+Go to  https://nodejs.org  and download the version marked LTS.
+Open the downloaded file, click through the installer, then
+double-click Start Watcher again.
+
+That is a one-time thing.
+
+
+THINGS WORTH KNOWING
+--------------------
+
+• The Mac will not go to sleep while that window is open.
+  That is deliberate. A sleeping Mac checks nothing, and a new set
+  that appears at 3am would be sold out before you woke up.
+
+• To stop it, close the window. That's all.
+
+• If the Mac restarts, double-click Start Watcher again.
+  Nothing restarts it for you.
+
+• The address can change. Macs are given an address by your router,
+  and routers hand out different ones over time. If your phone stops
+  finding it, open Start Watcher again and check the address —
+  that is the usual cause.
+
+
+WHAT IT IS DOING
+----------------
+
+Every few minutes it asks Continente whether anything changed:
+a price moved, something came back in stock.
+
+It also keeps an eye on Continente's list of everything they sell.
+When that list changes, it looks for products it has never seen —
+that is how you find out a new set went up.

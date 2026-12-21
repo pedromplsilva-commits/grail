@@ -1,0 +1,1654 @@
+{
+  "printRun": "EN",
+  "locale": "en",
+  "fetchedAt": "2026-09-30T09:38:05.658Z",
+  "series": [
+    {
+      "id": "misc",
+      "name": "Miscellaneous",
+      "printRun": "EN"
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "printRun": "EN"
+    },
+    {
+      "id": "gym",
+      "name": "Gym",
+      "printRun": "EN"
+    },
+    {
+      "id": "neo",
+      "name": "Neo",
+      "printRun": "EN"
+    },
+    {
+      "id": "lc",
+      "name": "Legendary Collection",
+      "printRun": "EN"
+    },
+    {
+      "id": "ecard",
+      "name": "E-Card",
+      "printRun": "EN"
+    },
+    {
+      "id": "ex",
+      "name": "EX",
+      "printRun": "EN"
+    },
+    {
+      "id": "pop",
+      "name": "POP",
+      "printRun": "EN"
+    },
+    {
+      "id": "tk",
+      "name": "Trainer kits",
+      "printRun": "EN"
+    },
+    {
+      "id": "dp",
+      "name": "Diamond & Pearl",
+      "printRun": "EN"
+    },
+    {
+      "id": "pl",
+      "name": "Platinum",
+      "printRun": "EN"
+    },
+    {
+      "id": "hgss",
+      "name": "HeartGold & SoulSilver",
+      "printRun": "EN"
+    },
+    {
+      "id": "col",
+      "name": "Call of Legends",
+      "printRun": "EN"
+    },
+    {
+      "id": "bw",
+      "name": "Black & White",
+      "printRun": "EN"
+    },
+    {
+      "id": "mc",
+      "name": "McDonald's Collection",
+      "printRun": "EN"
+    },
+    {
+      "id": "xy",
+      "name": "XY",
+      "printRun": "EN"
+    },
+    {
+      "id": "sm",
+      "name": "Sun & Moon",
+      "printRun": "EN"
+    },
+    {
+      "id": "swsh",
+      "name": "Sword & Shield",
+      "printRun": "EN"
+    },
+    {
+      "id": "sv",
+      "name": "Scarlet & Violet",
+      "printRun": "EN"
+    },
+    {
+      "id": "tcgp",
+      "name": "Pokémon TCG Pocket",
+      "printRun": "EN"
+    },
+    {
+      "id": "me",
+      "name": "Mega Evolution",
+      "printRun": "EN"
+    }
+  ],
+  "sets": [
+    {
+      "id": "miscp",
+      "name": "Miscellaneous Promos",
+      "seriesId": "misc",
+      "printRun": "EN",
+      "releaseDate": "1996-01-01"
+    },
+    {
+      "id": "jumbo",
+      "name": "Jumbo cards",
+      "seriesId": "misc",
+      "printRun": "EN",
+      "releaseDate": "2000-02-01"
+    },
+    {
+      "id": "base1",
+      "name": "Base Set",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "1999-01-09"
+    },
+    {
+      "id": "base2",
+      "name": "Jungle",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "1999-06-16"
+    },
+    {
+      "id": "basep",
+      "name": "Wizards Black Star Promos",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "1999-07-01"
+    },
+    {
+      "id": "wp",
+      "name": "W Promotional",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "1999-09-01"
+    },
+    {
+      "id": "base3",
+      "name": "Fossil",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "1999-10-10"
+    },
+    {
+      "id": "base4",
+      "name": "Base Set 2",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "2000-02-24"
+    },
+    {
+      "id": "base5",
+      "name": "Team Rocket",
+      "seriesId": "base",
+      "printRun": "EN",
+      "releaseDate": "2000-04-24"
+    },
+    {
+      "id": "gym1",
+      "name": "Gym Heroes",
+      "seriesId": "gym",
+      "printRun": "EN",
+      "releaseDate": "2000-08-14"
+    },
+    {
+      "id": "gym2",
+      "name": "Gym Challenge",
+      "seriesId": "gym",
+      "printRun": "EN",
+      "releaseDate": "2000-10-16"
+    },
+    {
+      "id": "neo1",
+      "name": "Neo Genesis",
+      "seriesId": "neo",
+      "printRun": "EN",
+      "releaseDate": "2000-12-16"
+    },
+    {
+      "id": "neo2",
+      "name": "Neo Discovery",
+      "seriesId": "neo",
+      "printRun": "EN",
+      "releaseDate": "2001-06-01"
+    },
+    {
+      "id": "si1",
+      "name": "Southern Islands",
+      "seriesId": "neo",
+      "printRun": "EN",
+      "releaseDate": "2001-07-31"
+    },
+    {
+      "id": "neo3",
+      "name": "Neo Revelation",
+      "seriesId": "neo",
+      "printRun": "EN",
+      "releaseDate": "2001-09-21"
+    },
+    {
+      "id": "neo4",
+      "name": "Neo Destiny",
+      "seriesId": "neo",
+      "printRun": "EN",
+      "releaseDate": "2002-02-28"
+    },
+    {
+      "id": "lc",
+      "name": "Legendary Collection",
+      "seriesId": "lc",
+      "printRun": "EN",
+      "releaseDate": "2002-05-24"
+    },
+    {
+      "id": "sp",
+      "name": "Sample",
+      "seriesId": "ecard",
+      "printRun": "EN",
+      "releaseDate": "2002-08-01"
+    },
+    {
+      "id": "ecard1",
+      "name": "Expedition Base Set",
+      "seriesId": "ecard",
+      "printRun": "EN",
+      "releaseDate": "2002-09-15"
+    },
+    {
+      "id": "bog",
+      "name": "Best of game",
+      "seriesId": "ecard",
+      "printRun": "EN",
+      "releaseDate": "2002-12-01"
+    },
+    {
+      "id": "ecard2",
+      "name": "Aquapolis",
+      "seriesId": "ecard",
+      "printRun": "EN",
+      "releaseDate": "2003-01-15"
+    },
+    {
+      "id": "ecard3",
+      "name": "Skyridge",
+      "seriesId": "ecard",
+      "printRun": "EN",
+      "releaseDate": "2003-05-12"
+    },
+    {
+      "id": "ex1",
+      "name": "Ruby & Sapphire",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2003-07-01"
+    },
+    {
+      "id": "ex2",
+      "name": "Sandstorm",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2003-09-18"
+    },
+    {
+      "id": "ex3",
+      "name": "Dragon",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2003-11-24"
+    },
+    {
+      "id": "ex4",
+      "name": "Team Magma vs Team Aqua",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2004-03-01"
+    },
+    {
+      "id": "ex5",
+      "name": "Hidden Legends",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2004-06-01"
+    },
+    {
+      "id": "ex5.5",
+      "name": "Poké Card Creator Pack",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2004-07-01"
+    },
+    {
+      "id": "ex6",
+      "name": "FireRed & LeafGreen",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2004-09-01"
+    },
+    {
+      "id": "ex7",
+      "name": "Team Rocket Returns",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2004-11-01"
+    },
+    {
+      "id": "ex8",
+      "name": "Deoxys",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2005-02-01"
+    },
+    {
+      "id": "ex9",
+      "name": "Emerald",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2005-05-09"
+    },
+    {
+      "id": "ex10",
+      "name": "Unseen Forces",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2005-08-22"
+    },
+    {
+      "id": "exu",
+      "name": "Unseen Forces Unown Collection",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2005-08-22"
+    },
+    {
+      "id": "ex11",
+      "name": "Delta Species",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2005-10-31"
+    },
+    {
+      "id": "ex12",
+      "name": "Legend Maker",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2006-02-13"
+    },
+    {
+      "id": "ex13",
+      "name": "Holon Phantoms",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2006-05-03"
+    },
+    {
+      "id": "ex14",
+      "name": "Crystal Guardians",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2006-08-30"
+    },
+    {
+      "id": "ex15",
+      "name": "Dragon Frontiers",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2006-11-08"
+    },
+    {
+      "id": "ex16",
+      "name": "Power Keepers",
+      "seriesId": "ex",
+      "printRun": "EN",
+      "releaseDate": "2007-02-17"
+    },
+    {
+      "id": "np",
+      "name": "Nintendo Black Star Promos",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2003-10-01"
+    },
+    {
+      "id": "pop1",
+      "name": "POP Series 1",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2004-09-01"
+    },
+    {
+      "id": "pop2",
+      "name": "POP Series 2",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2005-08-01"
+    },
+    {
+      "id": "pop3",
+      "name": "POP Series 3",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2006-04-01"
+    },
+    {
+      "id": "pop4",
+      "name": "POP Series 4",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2006-08-01"
+    },
+    {
+      "id": "pop5",
+      "name": "POP Series 5",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2007-03-01"
+    },
+    {
+      "id": "pop6",
+      "name": "POP Series 6",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2007-09-01"
+    },
+    {
+      "id": "pop7",
+      "name": "POP Series 7",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2008-03-01"
+    },
+    {
+      "id": "pop8",
+      "name": "POP Series 8",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2008-09-01"
+    },
+    {
+      "id": "pop9",
+      "name": "POP Series 9",
+      "seriesId": "pop",
+      "printRun": "EN",
+      "releaseDate": "2009-03-01"
+    },
+    {
+      "id": "tk-ex-latio",
+      "name": "EX trainer Kit (Latios)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2004-07-01"
+    },
+    {
+      "id": "tk-ex-latia",
+      "name": "EX trainer Kit (Latias)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2004-07-01"
+    },
+    {
+      "id": "tk-ex-m",
+      "name": "EX trainer Kit 2 (Minun)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2006-03-01"
+    },
+    {
+      "id": "tk-ex-p",
+      "name": "EX trainer Kit 2 (Plusle)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2006-03-01"
+    },
+    {
+      "id": "tk-dp-m",
+      "name": "DP trainer Kit (Manaphy)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2007-09-01"
+    },
+    {
+      "id": "tk-dp-l",
+      "name": "DP trainer Kit (Lucario)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2007-09-01"
+    },
+    {
+      "id": "tk-hs-g",
+      "name": "HS trainer Kit (Gyarados)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2010-05-01"
+    },
+    {
+      "id": "tk-hs-r",
+      "name": "HS trainer Kit (Raichu)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2010-05-01"
+    },
+    {
+      "id": "tk-bw-z",
+      "name": "BW trainer Kit (Zoroark)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2011-09-01"
+    },
+    {
+      "id": "tk-bw-e",
+      "name": "BW trainer Kit (Excadrill)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2011-09-01"
+    },
+    {
+      "id": "tk-xy-n",
+      "name": "XY trainer Kit (Noivern)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2014-03-12"
+    },
+    {
+      "id": "tk-xy-sy",
+      "name": "XY trainer Kit (Sylveon)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2014-03-12"
+    },
+    {
+      "id": "tk-xy-w",
+      "name": "XY trainer Kit (Wigglytuff)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2014-11-01"
+    },
+    {
+      "id": "tk-xy-b",
+      "name": "XY trainer Kit (Bisharp)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2014-11-01"
+    },
+    {
+      "id": "tk-xy-latio",
+      "name": "XY trainer Kit (Latios)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2015-04-29"
+    },
+    {
+      "id": "tk-xy-latia",
+      "name": "XY trainer Kit (Latias)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2015-04-29"
+    },
+    {
+      "id": "tk-xy-p",
+      "name": "XY trainer Kit (Pikachu Libre)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2016-04-27"
+    },
+    {
+      "id": "tk-xy-su",
+      "name": "XY trainer Kit (Suicune)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2016-04-27"
+    },
+    {
+      "id": "tk-sm-r",
+      "name": "SM trainer Kit (Alolan Raichu)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2017-04-21"
+    },
+    {
+      "id": "tk-sm-l",
+      "name": "SM trainer Kit (Lycanroc)",
+      "seriesId": "tk",
+      "printRun": "EN",
+      "releaseDate": "2017-04-21"
+    },
+    {
+      "id": "dp1",
+      "name": "Diamond & Pearl",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2007-05-01"
+    },
+    {
+      "id": "dpp",
+      "name": "DP Black Star Promos",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2007-05-01"
+    },
+    {
+      "id": "dp2",
+      "name": "Mysterious Treasures",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2007-08-01"
+    },
+    {
+      "id": "dp3",
+      "name": "Secret Wonders",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2007-11-01"
+    },
+    {
+      "id": "dp4",
+      "name": "Great Encounters",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2008-02-01"
+    },
+    {
+      "id": "dp5",
+      "name": "Majestic Dawn",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2008-05-01"
+    },
+    {
+      "id": "dp6",
+      "name": "Legends Awakened",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2008-08-01"
+    },
+    {
+      "id": "dp7",
+      "name": "Stormfront",
+      "seriesId": "dp",
+      "printRun": "EN",
+      "releaseDate": "2008-11-01"
+    },
+    {
+      "id": "pl1",
+      "name": "Platinum",
+      "seriesId": "pl",
+      "printRun": "EN",
+      "releaseDate": "2009-02-11"
+    },
+    {
+      "id": "pl2",
+      "name": "Rising Rivals",
+      "seriesId": "pl",
+      "printRun": "EN",
+      "releaseDate": "2009-05-16"
+    },
+    {
+      "id": "pl3",
+      "name": "Supreme Victors",
+      "seriesId": "pl",
+      "printRun": "EN",
+      "releaseDate": "2009-08-19"
+    },
+    {
+      "id": "pl4",
+      "name": "Arceus",
+      "seriesId": "pl",
+      "printRun": "EN",
+      "releaseDate": "2009-11-04"
+    },
+    {
+      "id": "ru1",
+      "name": "Pokémon Rumble",
+      "seriesId": "pl",
+      "printRun": "EN",
+      "releaseDate": "2009-12-02"
+    },
+    {
+      "id": "hgss1",
+      "name": "HeartGold SoulSilver",
+      "seriesId": "hgss",
+      "printRun": "EN",
+      "releaseDate": "2010-02-10"
+    },
+    {
+      "id": "hgssp",
+      "name": "HGSS Black Star Promos",
+      "seriesId": "hgss",
+      "printRun": "EN",
+      "releaseDate": "2010-02-11"
+    },
+    {
+      "id": "hgss2",
+      "name": "Unleashed",
+      "seriesId": "hgss",
+      "printRun": "EN",
+      "releaseDate": "2010-05-12"
+    },
+    {
+      "id": "hgss3",
+      "name": "Undaunted",
+      "seriesId": "hgss",
+      "printRun": "EN",
+      "releaseDate": "2010-08-18"
+    },
+    {
+      "id": "hgss4",
+      "name": "Triumphant",
+      "seriesId": "hgss",
+      "printRun": "EN",
+      "releaseDate": "2010-11-03"
+    },
+    {
+      "id": "col1",
+      "name": "Call of Legends",
+      "seriesId": "col",
+      "printRun": "EN",
+      "releaseDate": "2011-02-09"
+    },
+    {
+      "id": "bw1",
+      "name": "Black & White",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2011-04-25"
+    },
+    {
+      "id": "bwp",
+      "name": "BW Black Star Promos",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2011-04-26"
+    },
+    {
+      "id": "bw2",
+      "name": "Emerging Powers",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2011-08-31"
+    },
+    {
+      "id": "bw3",
+      "name": "Noble Victories",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2011-11-16"
+    },
+    {
+      "id": "bw4",
+      "name": "Next Destinies",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2012-02-08"
+    },
+    {
+      "id": "bw5",
+      "name": "Dark Explorers",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2012-05-09"
+    },
+    {
+      "id": "bw6",
+      "name": "Dragons Exalted",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2012-08-15"
+    },
+    {
+      "id": "dv1",
+      "name": "Dragon Vault",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2012-10-05"
+    },
+    {
+      "id": "bw7",
+      "name": "Boundaries Crossed",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2012-11-07"
+    },
+    {
+      "id": "bw8",
+      "name": "Plasma Storm",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2013-02-06"
+    },
+    {
+      "id": "bw9",
+      "name": "Plasma Freeze",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2013-05-08"
+    },
+    {
+      "id": "bw10",
+      "name": "Plasma Blast",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2013-08-14"
+    },
+    {
+      "id": "rc",
+      "name": "Radiant Collection",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2013-11-06"
+    },
+    {
+      "id": "bw11",
+      "name": "Legendary Treasures",
+      "seriesId": "bw",
+      "printRun": "EN",
+      "releaseDate": "2013-11-06"
+    },
+    {
+      "id": "2011bw",
+      "name": "McDonald's Collection 2011",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2011-06-17"
+    },
+    {
+      "id": "2012bw",
+      "name": "McDonald's Collection 2012",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2012-06-15"
+    },
+    {
+      "id": "2014xy",
+      "name": "McDonald's Collection 2014",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2014-05-23"
+    },
+    {
+      "id": "2015xy",
+      "name": "McDonald's Collection 2015",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2015-11-27"
+    },
+    {
+      "id": "2016xy",
+      "name": "McDonald's Collection 2016",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2016-08-20"
+    },
+    {
+      "id": "2017sm",
+      "name": "McDonald's Collection 2017",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2017-08-03"
+    },
+    {
+      "id": "2018sm",
+      "name": "McDonald's Collection 2018",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2018-10-19"
+    },
+    {
+      "id": "2019sm",
+      "name": "McDonald's Collection 2019",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2019-10-15"
+    },
+    {
+      "id": "2021swsh",
+      "name": "McDonald's Collection 2021",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2021-02-09"
+    },
+    {
+      "id": "2022swsh",
+      "name": "McDonald's Collection 2022",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2022-08-03"
+    },
+    {
+      "id": "2023sv",
+      "name": "McDonald's Collection 2023",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2023-08-01"
+    },
+    {
+      "id": "2024sv",
+      "name": "McDonald's Collection 2024",
+      "seriesId": "mc",
+      "printRun": "EN",
+      "releaseDate": "2024-12-04"
+    },
+    {
+      "id": "xyp",
+      "name": "XY Black Star Promos",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2013-10-12"
+    },
+    {
+      "id": "xy0",
+      "name": "Kalos Starter Set",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2013-11-08"
+    },
+    {
+      "id": "xya",
+      "name": "Yellow A Alternate",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2014-02-05"
+    },
+    {
+      "id": "xy1",
+      "name": "XY",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2014-02-05"
+    },
+    {
+      "id": "xy2",
+      "name": "Flashfire",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2014-05-07"
+    },
+    {
+      "id": "xy3",
+      "name": "Furious Fists",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2014-08-13"
+    },
+    {
+      "id": "xy4",
+      "name": "Phantom Forces",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2014-11-05"
+    },
+    {
+      "id": "xy5",
+      "name": "Primal Clash",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2015-02-04"
+    },
+    {
+      "id": "dc1",
+      "name": "Double Crisis",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2015-03-25"
+    },
+    {
+      "id": "xy6",
+      "name": "Roaring Skies",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2015-05-06"
+    },
+    {
+      "id": "xy7",
+      "name": "Ancient Origins",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2015-08-12"
+    },
+    {
+      "id": "xy8",
+      "name": "BREAKthrough",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2015-11-04"
+    },
+    {
+      "id": "xy9",
+      "name": "BREAKpoint",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2016-02-03"
+    },
+    {
+      "id": "g1",
+      "name": "Generations",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2016-02-22"
+    },
+    {
+      "id": "xy10",
+      "name": "Fates Collide",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2016-05-02"
+    },
+    {
+      "id": "xy11",
+      "name": "Steam Siege",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2016-08-03"
+    },
+    {
+      "id": "xy12",
+      "name": "Evolutions",
+      "seriesId": "xy",
+      "printRun": "EN",
+      "releaseDate": "2016-11-02"
+    },
+    {
+      "id": "sm1",
+      "name": "Sun & Moon",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-02-03"
+    },
+    {
+      "id": "smp",
+      "name": "SM Black Star Promos",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-02-03"
+    },
+    {
+      "id": "sm2",
+      "name": "Guardians Rising",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-05-05"
+    },
+    {
+      "id": "sm3",
+      "name": "Burning Shadows",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-08-04"
+    },
+    {
+      "id": "sm3.5",
+      "name": "Shining Legends",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-10-06"
+    },
+    {
+      "id": "sm4",
+      "name": "Crimson Invasion",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2017-11-03"
+    },
+    {
+      "id": "sm5",
+      "name": "Ultra Prism",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2018-02-02"
+    },
+    {
+      "id": "sm6",
+      "name": "Forbidden Light",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2018-05-04"
+    },
+    {
+      "id": "sm7",
+      "name": "Celestial Storm",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2018-08-03"
+    },
+    {
+      "id": "sm7.5",
+      "name": "Dragon Majesty",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2018-09-07"
+    },
+    {
+      "id": "sm8",
+      "name": "Lost Thunder",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2018-11-02"
+    },
+    {
+      "id": "sm9",
+      "name": "Team Up",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-01-31"
+    },
+    {
+      "id": "det1",
+      "name": "Detective Pikachu",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-03-29"
+    },
+    {
+      "id": "sm10",
+      "name": "Unbroken Bonds",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-05-03"
+    },
+    {
+      "id": "sm11",
+      "name": "Unified Minds",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-08-02"
+    },
+    {
+      "id": "sma",
+      "name": "Hidden Fates Shiny Vault",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-08-23"
+    },
+    {
+      "id": "sm115",
+      "name": "Hidden Fates",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-08-23"
+    },
+    {
+      "id": "sm12",
+      "name": "Cosmic Eclipse",
+      "seriesId": "sm",
+      "printRun": "EN",
+      "releaseDate": "2019-11-01"
+    },
+    {
+      "id": "swshp",
+      "name": "SWSH Black Star Promos",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2019-11-15"
+    },
+    {
+      "id": "swsh1",
+      "name": "Sword & Shield",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-02-07"
+    },
+    {
+      "id": "swsh2",
+      "name": "Rebel Clash",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-05-01"
+    },
+    {
+      "id": "swsh3",
+      "name": "Darkness Ablaze",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-08-14"
+    },
+    {
+      "id": "fut2020",
+      "name": "Pokémon Futsal 2020",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-09-11"
+    },
+    {
+      "id": "swsh3.5",
+      "name": "Champion's Path",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-09-25"
+    },
+    {
+      "id": "swsh4",
+      "name": "Vivid Voltage",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2020-11-13"
+    },
+    {
+      "id": "swsh4.5",
+      "name": "Shining Fates",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-02-19"
+    },
+    {
+      "id": "swsh4.5sv",
+      "name": "Shining Fates Shiny Vault",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-02-19"
+    },
+    {
+      "id": "swsh5",
+      "name": "Battle Styles",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-03-19"
+    },
+    {
+      "id": "swsh6",
+      "name": "Chilling Reign",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-06-18"
+    },
+    {
+      "id": "swsh7",
+      "name": "Evolving Skies",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-08-27"
+    },
+    {
+      "id": "cel25cc",
+      "name": "Celebrations Classic Collection",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-10-08"
+    },
+    {
+      "id": "cel25",
+      "name": "Celebrations",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-10-08"
+    },
+    {
+      "id": "swsh8",
+      "name": "Fusion Strike",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2021-11-12"
+    },
+    {
+      "id": "swsh9",
+      "name": "Brilliant Stars",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-02-25"
+    },
+    {
+      "id": "swsh9tg",
+      "name": "Brilliant Stars Trainer Gallery",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-02-25"
+    },
+    {
+      "id": "swsh10",
+      "name": "Astral Radiance",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-05-27"
+    },
+    {
+      "id": "swsh10tg",
+      "name": "Astral Radiance Trainer Gallery",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-05-27"
+    },
+    {
+      "id": "swsh10.5",
+      "name": "Pokémon GO",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-07-01"
+    },
+    {
+      "id": "swsh11tg",
+      "name": "Lost Origin Trainer Gallery",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-09-09"
+    },
+    {
+      "id": "swsh11",
+      "name": "Lost Origin",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-09-09"
+    },
+    {
+      "id": "swsh12",
+      "name": "Silver Tempest",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-11-11"
+    },
+    {
+      "id": "swsh12tg",
+      "name": "Silver Tempest Trainer Gallery",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2022-11-11"
+    },
+    {
+      "id": "swsh12.5",
+      "name": "Crown Zenith",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2023-01-20"
+    },
+    {
+      "id": "swsh12.5gg",
+      "name": "Crown Zenith Galarian Gallery",
+      "seriesId": "swsh",
+      "printRun": "EN",
+      "releaseDate": "2023-01-20"
+    },
+    {
+      "id": "svp",
+      "name": "SVP Black Star Promos",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-03-31"
+    },
+    {
+      "id": "sve",
+      "name": "Scarlet & Violet Energy",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-03-31"
+    },
+    {
+      "id": "sv01",
+      "name": "Scarlet & Violet",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-03-31"
+    },
+    {
+      "id": "sv02",
+      "name": "Paldea Evolved",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-06-09"
+    },
+    {
+      "id": "sv03",
+      "name": "Obsidian Flames",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-08-11"
+    },
+    {
+      "id": "sv03.5",
+      "name": "151",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-09-22"
+    },
+    {
+      "id": "mfb",
+      "name": "My First Battle",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-09-29"
+    },
+    {
+      "id": "sv04",
+      "name": "Paradox Rift",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2023-11-03"
+    },
+    {
+      "id": "sv04.5",
+      "name": "Paldean Fates",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-01-26"
+    },
+    {
+      "id": "sv05",
+      "name": "Temporal Forces",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-03-22"
+    },
+    {
+      "id": "sv06",
+      "name": "Twilight Masquerade",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-05-24"
+    },
+    {
+      "id": "sv06.5",
+      "name": "Shrouded Fable",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-08-02"
+    },
+    {
+      "id": "sv07",
+      "name": "Stellar Crown",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-09-13"
+    },
+    {
+      "id": "sv08",
+      "name": "Surging Sparks",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2024-11-08"
+    },
+    {
+      "id": "sv08.5",
+      "name": "Prismatic Evolutions",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2025-01-17"
+    },
+    {
+      "id": "sv09",
+      "name": "Journey Together",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2025-03-28"
+    },
+    {
+      "id": "sv10",
+      "name": "Destined Rivals",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2025-05-30"
+    },
+    {
+      "id": "sv10.5b",
+      "name": "Black Bolt",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2025-07-17"
+    },
+    {
+      "id": "sv10.5w",
+      "name": "White Flare",
+      "seriesId": "sv",
+      "printRun": "EN",
+      "releaseDate": "2025-07-17"
+    },
+    {
+      "id": "P-A",
+      "name": "Promos-A",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2024-10-30"
+    },
+    {
+      "id": "A1",
+      "name": "Genetic Apex",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2024-10-30"
+    },
+    {
+      "id": "A1a",
+      "name": "Mythical Island",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2024-12-17"
+    },
+    {
+      "id": "A2",
+      "name": "Space-Time Smackdown",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-01-30"
+    },
+    {
+      "id": "A2a",
+      "name": "Triumphant Light",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-02-28"
+    },
+    {
+      "id": "A2b",
+      "name": "Shining Revelry",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-03-27"
+    },
+    {
+      "id": "A3",
+      "name": "Celestial Guardians",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-04-30"
+    },
+    {
+      "id": "A3a",
+      "name": "Extradimensional Crisis",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-05-29"
+    },
+    {
+      "id": "A3b",
+      "name": "Eevee Grove",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-06-26"
+    },
+    {
+      "id": "A4",
+      "name": "Wisdom of Sea and Sky",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-07-30"
+    },
+    {
+      "id": "A4a",
+      "name": "Secluded Springs",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-08-28"
+    },
+    {
+      "id": "B1",
+      "name": "Mega Rising",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-10-30"
+    },
+    {
+      "id": "B1a",
+      "name": "Crimson Blaze",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2025-12-17"
+    },
+    {
+      "id": "B2",
+      "name": "Fantastical Parade",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2026-01-29"
+    },
+    {
+      "id": "B2a",
+      "name": "Paldean Wonders",
+      "seriesId": "tcgp",
+      "printRun": "EN",
+      "releaseDate": "2026-02-26"
+    },
+    {
+      "id": "mee",
+      "name": "Mega Evolution Energy",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2025-09-25"
+    },
+    {
+      "id": "me01",
+      "name": "Mega Evolution",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2025-09-26"
+    },
+    {
+      "id": "mep",
+      "name": "MEP Black Star Promos",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2025-09-26"
+    },
+    {
+      "id": "me02",
+      "name": "Phantasmal Flames",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2025-11-14"
+    },
+    {
+      "id": "me02.5",
+      "name": "Ascended Heroes",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-01-30"
+    },
+    {
+      "id": "me03",
+      "name": "Perfect Order",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-03-27"
+    },
+    {
+      "id": "me04",
+      "name": "Chaos Rising",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-05-22"
+    },
+    {
+      "id": "me05",
+      "name": "Pitch Black",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-07-17"
+    },
+    {
+      "id": "30th",
+      "name": "30th Celebration",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-09-16"
+    },
+    {
+      "id": "30th-c",
+      "name": "30th Classic Collection",
+      "seriesId": "me",
+      "printRun": "EN",
+      "releaseDate": "2026-09-16"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "note": "Who asked to hear about what. Keyed by product (printRun:setId:formatId), never by listing. A device id is an opaque per-install value, not an account.",
+  "watches": [
+    {
+      "device": "1ae5b0eea335bbc6a0145b4bacfbf6cf",
+      "key": "EN:me05:premium-checklane",
+      "kind": "updates",
+      "at": "2026-10-08T08:48:28.189Z"
+    },
+    {
+      "device": "1ae5b0eea335bbc6a0145b4bacfbf6cf",
+      "key": "EN:me05:multi-blister",
+      "kind": "updates",
+      "at": "2026-10-08T08:48:31.877Z"
+    },
+    {
+      "device": "82715b9fb17966c5bfedfe9d4cb2d38e",
+      "key": "EN:me05:booster",
+      "kind": "updates",
+      "at": "2026-10-09T19:04:33.441Z"
+    }
+  ]
+}

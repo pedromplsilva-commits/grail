@@ -1,0 +1,311 @@
+[
+  {
+    "kind": "new-listing",
+    "key": "continente:8624735",
+    "state": {
+      "retailer": "continente",
+      "sku": "8624735",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-poke-ball-8624735.html",
+      "title": "Pokémon - Cartas TCG: Poké Ball",
+      "stock": "out-of-stock",
+      "priceEur": 19.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dwc8888587/images/col/862/8624735-frente.jpg?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:8759064",
+    "state": {
+      "retailer": "continente",
+      "sku": "8759064",
+      "url": "https://www.continente.pt/produto/pokemon-%E2%80%93-cartas-tcg-colecao-pokemon-day-2026-8759064.html",
+      "title": "Pokémon – Cartas TCG: Coleção Pokémon Day 2026",
+      "stock": "out-of-stock",
+      "priceEur": 24.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw71453dca/images/col/875/8759064-direito.jpg?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002146",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002146",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-elite-trainer-box-30-anos-9002146.html",
+      "title": "Pokémon - Cartas TCG: Elite Trainer Box 30 Anos",
+      "stock": "out-of-stock",
+      "priceEur": 79.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw2cf4659b/images/col/900/9002146-direito.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002162",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002162",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-pack-2-blister-30-anos-9002162.html",
+      "title": "Pokémon - Cartas TCG: Pack 2 Blister 30 Anos",
+      "stock": "out-of-stock",
+      "priceEur": 15.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw547de567/images/col/900/9002162-frente.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002152",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002152",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-ex-box-30-anos-varios-modelos-9002152.html",
+      "title": "Pokémon - Cartas TCG: Ex Box 30 Anos (vários modelos)",
+      "stock": "out-of-stock",
+      "priceEur": 34.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw3430a238/images/col/900/9002152-direito.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002128",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002128",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-binder-collection-30-anos-9002128.html",
+      "title": "Pokémon - Cartas TCG: Binder Collection 30 Anos",
+      "stock": "out-of-stock",
+      "priceEur": 59.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dwd5d0d959/images/col/900/9002128-direito.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002170",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002170",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-poster-collection-30-anos-9002170.html",
+      "title": "Pokémon - Cartas TCG: Poster Collection 30 Anos",
+      "stock": "out-of-stock",
+      "priceEur": 29.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw79b5ce90/images/col/900/9002170-direito.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:8945657",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945657",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---poke-ball-tin-varios-modelos-8945657.html",
+      "title": "Pokémon - Cartas TCG - Poké Ball Tin (vários modelos)",
+      "stock": "out-of-stock",
+      "priceEur": 19.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw4754b2b7/images/col/894/8945657-frente.jpg?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:9002179",
+    "state": {
+      "retailer": "continente",
+      "sku": "9002179",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-ex-lata-30-anos-varios-modelos-9002179.html",
+      "title": "Pokémon - Cartas TCG: Ex Lata 30 Anos (vários modelos)",
+      "stock": "out-of-stock",
+      "priceEur": 34.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw5cc42e90/images/col/900/9002179-frente.png?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "sold-out",
+    "key": "continente:8945874",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945874",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-mega-clefable-ex-tin-8945874.html",
+      "title": "Pokémon - Cartas TCG Mega Clefable ex Tin",
+      "stock": "out-of-stock",
+      "priceEur": 34.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw7397fc71/images/col/894/8945874-frente-online.jpg?sw=2000&sh=2000",
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:8625628",
+    "state": {
+      "retailer": "continente",
+      "sku": "8625628",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg-phantasmal-flames-sleeved-booster-8625628.html",
+      "title": "Pokémon - Cartas TCG: Phantasmal Flames Sleeved Booster",
+      "stock": "out-of-stock",
+      "priceEur": 5.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dwd3a55b4e/images/col/862/8625628-frente.jpg?sw=2000&sh=2000",
+      "firstSeenAt": "2026-10-26T15:55:12.692Z",
+      "lastSeenAt": "2026-10-26T15:55:12.692Z",
+      "outOfStockSince": "2026-10-26T15:55:12.692Z"
+    },
+    "purchasable": false,
+    "at": "2026-10-26T15:55:12.692Z"
+  },
+  {
+    "kind": "sold-out",
+    "key": "continente:8945873",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945873",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---mega-greninja-ex-premium-collection-box-8945873.html",
+      "title": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "stock": "out-of-stock",
+      "priceEur": 59.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw1710d925/images/col/894/8945873-direito.jpg?sw=280&sh=280",
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-10-01T08:44:35.813Z"
+    },
+    "at": "2026-10-01T08:44:35.813Z"
+  },
+  {
+    "kind": "restock",
+    "key": "continente:8945873",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945873",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---mega-greninja-ex-premium-collection-box-8945873.html",
+      "title": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "stock": "in-stock",
+      "priceEur": 59.99,
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-10-01T08:44:10.939Z"
+    },
+    "from": "out-of-stock",
+    "at": "2026-10-01T08:44:10.939Z"
+  },
+  {
+    "kind": "sold-out",
+    "key": "continente:8945873",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945873",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---mega-greninja-ex-premium-collection-box-8945873.html",
+      "title": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "stock": "out-of-stock",
+      "priceEur": 59.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw1710d925/images/col/894/8945873-direito.jpg?sw=280&sh=280",
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-09-30T15:25:12.791Z"
+    },
+    "at": "2026-09-30T15:25:12.791Z"
+  },
+  {
+    "kind": "restock",
+    "key": "continente:8945873",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945873",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---mega-greninja-ex-premium-collection-box-8945873.html",
+      "title": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "stock": "in-stock",
+      "priceEur": 59.99,
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-09-30T15:24:29.367Z"
+    },
+    "from": "out-of-stock",
+    "at": "2026-09-30T15:24:29.367Z"
+  },
+  {
+    "kind": "sold-out",
+    "key": "continente:8945873",
+    "state": {
+      "retailer": "continente",
+      "sku": "8945873",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---mega-greninja-ex-premium-collection-box-8945873.html",
+      "title": "Pokémon - Cartas TCG - Mega Greninja Ex Premium Collection Box",
+      "stock": "out-of-stock",
+      "priceEur": 59.99,
+      "imageUrl": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw1710d925/images/col/894/8945873-direito.jpg?sw=280&sh=280",
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-09-30T10:38:59.642Z"
+    },
+    "at": "2026-09-30T10:38:59.642Z"
+  },
+  {
+    "kind": "restock",
+    "key": "continente:8935741",
+    "state": {
+      "retailer": "continente",
+      "sku": "8935741",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---chaos-rising-boosters-8935741.html",
+      "title": "Pokémon - Cartas TCG - Chaos Rising Boosters",
+      "stock": "in-stock",
+      "priceEur": 5.99,
+      "firstSeenAt": "2026-09-30T09:55:04.117Z",
+      "lastSeenAt": "2026-09-30T09:55:04.551Z"
+    },
+    "from": "out-of-stock",
+    "at": "2026-09-30T09:55:04.551Z"
+  },
+  {
+    "kind": "new-listing",
+    "key": "continente:8935793",
+    "state": {
+      "retailer": "continente",
+      "sku": "8935793",
+      "url": "https://www.continente.pt/produto/pokemon---cartas-tcg---chaos-rising-premium-checklane-blister-8935793.html",
+      "title": "Pokémon - Cartas TCG - Chaos Rising Premium Checklane Blister",
+      "stock": "in-stock",
+      "priceEur": 9.99,
+      "firstSeenAt": "2026-09-30T09:55:04.551Z",
+      "lastSeenAt": "2026-09-30T09:55:04.551Z"
+    },
+    "purchasable": true,
+    "at": "2026-09-30T09:55:04.551Z"
+  }
+]

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokemon TCG Watcher — Feed grouped by collection + two-level filter</title>
+<style>
+/* =====================================================================
+   POKEMON TCG WATCHER — FEED GROUPED BY COLLECTION, + COLLECTION FILTER
+   Static mock. Inline CSS only. No JS, no network, no image files,
+   no external fonts. Renders fully offline.
+
+   SUPERSEDES .working/key-feed.html (retailer-grouped feed).
+   Palette and card treatments are lifted VERBATIM from key-feed.html.
+   No new palette invented on this screen.
+
+   GOVERNING DECISIONS (from .memlog.md — this screen is bound by these)
+   ---------------------------------------------------------------------
+   memlog (change) IA INVERTED: primary grouping is now COLLECTION / SET
+       (all products for a given expansion), NOT retailer. Retailer
+       demotes to a TAG on the card. This resolves the
+       grouping-vs-infinite-scroll conflict: one stream, grouped by
+       collection, still infinite.
+
+   memlog (decision) New surface required: FILTERING by collection —
+       single collection or all collections. First-class, not a submenu.
+
+   memlog (decision) FILTER MUST BE TWO-LEVEL: 12 series collapsing
+       ~161 sets. A flat 161-item list is unusable. Set logo/symbol
+       images are available from TCGdex for use as filter chips —
+       reserved as an empty slot here because this mock loads no images.
+
+   memlog (decision) Sort collections NEWEST-FIRST by releaseDate —
+       restock alerts skew heavily to recent expansions.
+
+   memlog (assumption) NEW REQUIRED SURFACE: an unmatched "Other"
+       bucket. Strict normalisation will not map 100% of retailer
+       titles to expansions; unmatched products need somewhere to live
+       rather than vanishing. Labelled honestly as "Unmatched".
+
+   memlog (assumption) RISK FLAGGED: collection grouping assumes every
+       retailer product can be mapped to a known expansion. PT retailer
+       titles ("Pokemon TCG Tin Colecionavel") may not name the set at
+       all. Load-bearing and UNVALIDATED — see annotations below.
+
+   memlog (assumption) OPEN — display language: pt-PT does not exist;
+       TCGdex pt is Brazilian Portuguese; Portugal mostly receives
+       ENGLISH product. Set names are therefore shown in ENGLISH here,
+       with the Brazilian-Portuguese name as muted secondary type
+       marked †. THAT CHOICE IS STILL OPEN.
+
+   memlog (decision) THEME "Poke Bright (Held)". Brand yellow #FFCB05
+       RESERVED for alerts only. All hex values below are unchanged
+       from color-themes-1.html -> .v4.light.
+
+   memlog (decision) TINT SEMANTICS: tint encodes STATE, not identity.
+       NEW = yellow floods the card + red #EE1515 badge.
+       BACK IN STOCK = white card framed #FFCB05 + top ribbon w/ elapsed.
+       IN STOCK = plain #FFFFFF + #12A150 dot.
+       OUT OF STOCK = #EDF0F7, image greyscaled 42%, price struck.
+       => the retailer tag is therefore DELIBERATELY COLOURLESS.
+          Colour is meaning; retailer is not a state.
+
+   memlog (decision) GRID: 2 cards per row, smaller cards. Infinite
+       scroll — the bottom row is genuinely clipped by the device edge.
+
+   memlog (decision) IMAGERY: retailer-supplied images only, even low
+       resolution. No generated / stock / default placeholders. The
+       image wells here are CSS-only and deliberately inconsistent
+       (pillarbox, letterbox, upscaled thumbnail, compression mush)
+       to prove the card survives real feed data.
+
+   memlog (change) BRIEF CONFLICT reconciled: ALERTS fire only for
+       purchasable items; the BROWSE FEED shows the full catalogue
+       including out-of-stock, greyed and visibly demoted.
+
+   import-001: large radii, pills and circles, near-black #14161C
+       circular CTA as the sole high-contrast accent, bold sans
+       headings, hierarchy by weight not colour, floating pill nav.
+
+   Affiliate disclosure sits with the outbound buy affordance.
+   ===================================================================== */
+
+/* ---- v4.light tokens, verbatim from key-feed.html / color-themes-1.html ---- */
+:root{
+  --page:#F7F8FC;   /* surface.page        */
+  --card:#FFFFFF;   /* surface.card        */
+  --act:#14161C;    /* accent.action       */
+  --actT:#FFFFFF;
+  --h:#14161C;      /* text.heading        */
+  --b:#3E4453;      /* text.body           */
+  --m:#8A90A0;      /* text.muted          */
+  --pc:#EDF0F7;     /* price.container     */
+  --loud:#FFCB05;   /* alert.loudSurface   */
+  --loudT:#1A1400;  /* alert.loudText      */
+  --badge:#EE1515;  /* alert.badge         */
+  --badgeT:#FFFFFF;
+  --gh:#5B6274;     /* group.header        */
+  --disc:#99A0B0;   /* disclosure.text     */
+  --ok:#12A150;     /* stock.available     */
+  --gone:#A8AEBD;   /* stock.gone          */
+  /* retired on the feed — kept for traceability only:
+     --tA:#E3F0FF; --tB:#FFF1CC; --tC:#FFE4E4; */
+
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",
+         Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:var(--sans);
+  background:#DCDEE4;              /* page background: neutral grey (doc chrome, not a product token) */
+  color:#2A2E38;
+  padding:40px 24px 72px;
+}
+
+/* ============================ doc chrome ============================ */
+.doc-head{max-width:1330px;margin:0 auto 26px}
+.doc-kicker{
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#7A8090;margin-bottom:8px;
+}
+.doc-title{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.doc-sub{font-size:13px;color:#61667A;margin-top:6px;max-width:92ch;line-height:1.55}
+.doc-sub b{font-weight:800;color:#14161C}
+
+.stage{
+  max-width:1330px;margin:0 auto;
+  display:flex;gap:44px;align-items:flex-start;flex-wrap:wrap;
+}
+.panel{flex:0 0 414px;width:414px}
+.plabel{margin-bottom:12px}
+.plabel .pk{
+  display:inline-block;background:#14161C;color:#FFFFFF;border-radius:999px;
+  font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 11px;margin-bottom:7px;
+}
+.plabel .pt{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.plabel .pd{font-size:11.5px;line-height:1.5;color:#61667A;margin-top:4px}
+
+/* ============================ device frame ========================== */
+.phone{
+  background:#101218;
+  border-radius:54px;
+  padding:12px;
+  box-shadow:0 30px 60px rgba(16,18,24,.28), 0 2px 0 rgba(255,255,255,.35) inset;
+}
+.screen{
+  position:relative;
+  width:390px;height:844px;
+  background:var(--page);
+  border-radius:43px;
+  overflow:hidden;
+}
+.screen.sheet{background:#FFFFFF}
+
+/* notch */
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:124px;height:30px;background:#101218;
+  border-radius:0 0 18px 18px;z-index:40;
+}
+
+/* status bar */
+.statusbar{
+  height:46px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 6px;font-size:13px;font-weight:700;color:var(--h);
+  letter-spacing:.01em;
+}
+.sb-right{display:flex;align-items:center;gap:5px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:10px}
+.bars i{width:3px;background:var(--h);border-radius:1px;display:block}
+.bars i:nth-child(1){height:4px}
+.bars i:nth-child(2){height:6px}
+.bars i:nth-child(3){height:8px}
+.bars i:nth-child(4){height:10px}
+.wifi{width:12px;height:9px;border-radius:50% 50% 0 0/100% 100% 0 0;
+  border:2px solid var(--h);border-bottom:none}
+.batt{width:21px;height:10px;border:1.5px solid var(--h);border-radius:3px;
+  position:relative;padding:1.5px}
+.batt::after{content:"";position:absolute;right:-3.5px;top:3px;width:2px;height:4px;
+  background:var(--h);border-radius:0 1px 1px 0}
+.batt i{display:block;height:100%;width:72%;background:var(--h);border-radius:1px}
+
+/* app bar */
+.appbar{
+  height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.appbar h1{font-size:26px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1}
+.appbar .sub{font-size:11px;font-weight:600;color:var(--m);margin-top:3px;letter-spacing:.01em}
+.filter-btn{
+  width:38px;height:38px;border-radius:50%;background:var(--act);
+  display:flex;align-items:center;justify-content:center;flex:0 0 38px;position:relative;
+}
+.filter-btn i{display:block;width:14px;height:1.6px;background:var(--actT);border-radius:2px;
+  position:relative}
+.filter-btn i::before,.filter-btn i::after{
+  content:"";position:absolute;left:0;width:14px;height:1.6px;background:var(--actT);border-radius:2px}
+.filter-btn i::before{top:-4.5px;width:9px}
+.filter-btn i::after{top:4.5px;width:11px}
+
+/* affiliate disclosure — one persistent instance attached to the feed,
+   because every card CTA is an outbound affiliate handoff. Never per-card. */
+.disclosure{
+  padding:0 16px 8px;display:flex;align-items:center;gap:6px;
+  font-size:10.5px;color:var(--disc);letter-spacing:.005em;
+}
+.disclosure .dot{width:4px;height:4px;border-radius:50%;background:var(--disc);flex:0 0 4px}
+
+/* ---- filter state strip: the collection filter as a FIRST-CLASS surface.
+        Shows what is currently applied and is the tap-target into Panel B. ---- */
+.fstrip{
+  display:flex;gap:6px;padding:0 16px 10px;align-items:center;overflow:hidden;
+}
+.fchip{
+  font-size:10.5px;font-weight:700;letter-spacing:-.005em;line-height:1;
+  padding:8px 12px;border-radius:999px;white-space:nowrap;
+  background:#FFFFFF;color:var(--b);border:1px solid #E2E6EF;
+}
+.fchip.on{background:var(--act);color:var(--actT);border-color:var(--act)}
+.fchip .cv{opacity:.62;font-weight:600}
+.fchip.ghost{color:var(--m);background:transparent;border-style:dashed;border-color:#D3D8E3}
+
+/* ============================ feed ================================== */
+.feed{padding:0 16px}
+
+/* ------------------------------------------------------------------
+   COLLECTION HEADER — replaces the retailer heading from key-feed.html.
+   Anatomy, left to right:
+     [ set symbol slot ] [ EN set name / pt secondary / series + date ] [ count ]
+   The symbol slot is intentionally EMPTY and dashed: TCGdex supplies a
+   real symbol PNG, but this mock makes no network requests.
+   ------------------------------------------------------------------ */
+.chead{
+  display:flex;align-items:center;gap:10px;padding:7px 2px 9px;
+}
+.csym{
+  width:36px;height:36px;flex:0 0 36px;border-radius:11px;
+  border:1.5px dashed #C7CDDA;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:7px;font-weight:800;letter-spacing:.05em;color:#B2B8C6;line-height:1.15;
+}
+.csym.none{border-style:dotted;background:#EDF0F7}
+.cinfo{flex:1 1 auto;min-width:0}
+.cname{font-size:15.5px;font-weight:800;letter-spacing:-.028em;color:var(--h);line-height:1.1}
+.cpt{font-size:9.5px;font-weight:600;color:var(--m);line-height:1.2;margin-top:2px}
+.cpt sup{font-size:7.5px;color:#C0C5D1}
+.cmeta{
+  font-size:8.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;
+  color:var(--disc);margin-top:3px;
+}
+.ccount{
+  flex:0 0 auto;background:var(--pc);color:var(--b);
+  font-size:9.5px;font-weight:800;letter-spacing:-.005em;line-height:1;
+  padding:6px 10px;border-radius:999px;white-space:nowrap;
+}
+.ccount.warn{background:transparent;border:1px dashed var(--gone);color:var(--gone);font-weight:700}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+/* ============================ CARD ================================== */
+/* Unchanged from key-feed.html apart from a smaller well and the new
+   retailer tag row. All four state rules are byte-identical. */
+.card{
+  background:var(--card);
+  border-radius:22px;
+  padding:8px 8px 10px;
+  border:2px solid transparent;          /* frame slot — only BACK IN STOCK fills it */
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+.card.is-new{background:var(--loud);border-color:var(--loud)}                 /* STATE 1 flood */
+.card.is-back{background:var(--card);border-color:var(--loud);padding-top:0}  /* STATE 2 frame */
+.card.is-ok{background:var(--card)}                                           /* STATE 3 calm  */
+.card.is-gone{background:var(--pc)}                                           /* STATE 4 grey  */
+
+.ribbon{
+  margin:0 -8px 8px;
+  background:var(--loud);color:var(--loudT);
+  font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  padding:5px 8px;display:flex;align-items:center;gap:5px;justify-content:center;
+}
+.ribbon .rot{font-size:11px;line-height:1;font-weight:700}
+
+.well{
+  height:72px;border-radius:14px;background:#FFFFFF;
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  flex:0 0 72px;
+}
+.card.is-gone .well{background:#E4E8F0}
+.shot{position:relative;height:100%;display:block}
+.shot::before{
+  content:"";position:absolute;inset:14% 16%;border-radius:3px;
+  background:linear-gradient(158deg,#A9B7CC 0%,#8494AE 48%,#6E7F99 100%);
+}
+.shot::after{
+  content:"";position:absolute;left:16%;right:16%;top:44%;height:17%;
+  background:#D3DCE9;opacity:.9;
+}
+/* honest image-quality variants — this is what the real retailer feed looks like */
+.shot.q-pillar{width:44%}
+.shot.q-lowres{width:86%;filter:blur(1.1px) saturate(.72)}
+.shot.q-lowres::before{border-radius:1px}
+.shot.q-thumb{width:34%;height:56%;filter:blur(1.5px) saturate(.6) contrast(.94)}
+.shot.q-letter{width:100%;height:58%}
+.shot.q-crop{width:122%;margin-left:14%}
+.shot.q-jpeg{width:80%;filter:contrast(1.14) saturate(.68)}
+.shot.pix{background-image:
+   linear-gradient(90deg,rgba(255,255,255,.28) 1px,transparent 1px),
+   linear-gradient(rgba(20,22,28,.09) 1px,transparent 1px);
+   background-size:7px 7px;}
+.shot.band::after{box-shadow:0 7px 0 -4px rgba(20,22,28,.10),0 -7px 0 -4px rgba(255,255,255,.35)}
+.card.is-gone .shot{filter:grayscale(1) opacity(.42)}
+
+/* ---- status line: same slot on every card, different weight per state ---- */
+.statusline{height:16px;display:flex;align-items:center;margin-top:7px}
+.pill-new{
+  background:var(--badge);color:var(--badgeT);
+  font-size:8.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;line-height:1;
+}
+.back-note{
+  color:var(--loudT);font-size:9.5px;font-weight:800;letter-spacing:.02em;
+  display:flex;align-items:center;gap:4px;
+}
+.back-note .rot{font-size:11px;line-height:1}
+.ok-note{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:600;color:var(--b)}
+.ok-note .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:0 0 6px}
+.pill-gone{
+  border:1px solid var(--gone);color:var(--gone);background:transparent;
+  font-size:8.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:999px;line-height:1;
+}
+
+/* ---- title ---- */
+.title{
+  margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.26;
+  letter-spacing:-.008em;color:var(--h);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:29px;
+}
+.card.is-new .title{color:var(--loudT)}
+.card.is-gone .title{color:var(--gone);font-weight:600}
+
+/* ------------------------------------------------------------------
+   RETAILER TAG — demoted from a section heading to a per-card tag.
+   Deliberately COLOURLESS (outline only, muted text): colour in this
+   system encodes STATE, and the retailer is not a state. It sits in a
+   fixed slot under the title so it never competes with the state chip
+   and never overlays the (poor-quality) retailer image.
+   ------------------------------------------------------------------ */
+.tagrow{height:17px;display:flex;align-items:center;margin-top:4px}
+.rtag{
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid #DBE0EA;border-radius:999px;background:transparent;
+  font-size:8.5px;font-weight:700;letter-spacing:.02em;line-height:1;
+  color:var(--m);padding:3px 7px 3px 5px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rtag .rd{width:5px;height:5px;border-radius:1.5px;flex:0 0 5px;background:var(--gone)}
+/* on the yellow flood card the neutral border would vanish — darken it,
+   still no new hue introduced */
+.card.is-new .rtag{border-color:rgba(26,20,0,.22);color:rgba(26,20,0,.62)}
+.card.is-new .rtag .rd{background:rgba(26,20,0,.38)}
+.card.is-gone .rtag{border-color:#D5DAE4;color:var(--gone)}
+.card.is-back .rtag{border-color:#E3DCC0}
+
+/* ---- price row + CTA ---- */
+.buyrow{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:7px}
+.price{
+  background:var(--pc);color:var(--h);
+  font-size:11px;font-weight:800;letter-spacing:-.01em;
+  padding:6px 10px;border-radius:999px;line-height:1;
+}
+.card.is-new .price{background:#FFFFFF}
+.card.is-gone .price{background:transparent;border:1px solid var(--gone);color:var(--gone);
+  font-weight:600;text-decoration:line-through;text-decoration-thickness:1px}
+.cta{
+  width:30px;height:30px;border-radius:50%;background:var(--act);
+  display:flex;align-items:center;justify-content:center;flex:0 0 30px;
+  color:var(--actT);font-size:13px;font-weight:700;line-height:1;
+}
+.cta-off{
+  width:30px;height:30px;border-radius:50%;background:transparent;
+  border:1.5px solid var(--gone);color:var(--gone);
+  display:flex;align-items:center;justify-content:center;flex:0 0 30px;
+  font-size:15px;font-weight:600;line-height:1;
+}
+
+/* ---- infinite scroll: bottom row is genuinely clipped by the screen edge ---- */
+.scrim{
+  position:absolute;left:0;right:0;bottom:0;height:104px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,248,252,0) 0%,rgba(247,248,252,.84) 60%,rgba(247,248,252,1) 100%);
+  z-index:20;
+}
+
+/* ---- floating pill nav ---- */
+.pillnav{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:26px;z-index:30;
+  background:#FFFFFF;border-radius:999px;
+  padding:8px;display:flex;align-items:center;gap:6px;
+  box-shadow:0 12px 28px rgba(20,22,28,.16),0 2px 6px rgba(20,22,28,.07);
+}
+.navitem{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.navitem.active{background:var(--act)}
+.g-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.g-grid i{width:6px;height:6px;border-radius:1.5px;background:var(--actT);display:block}
+.g-bell{width:14px;height:14px;position:relative}
+.g-bell i{position:absolute;left:1px;top:0;width:12px;height:11px;
+  border:1.6px solid var(--m);border-radius:6px 6px 3px 3px;border-bottom-width:1.6px}
+.g-bell::after{content:"";position:absolute;left:4.5px;bottom:-3px;width:5px;height:3px;
+  border-radius:0 0 3px 3px;background:var(--m)}
+.g-search{width:15px;height:15px;position:relative}
+.g-search i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;
+  border:1.6px solid var(--m)}
+.g-search::after{content:"";position:absolute;right:0;bottom:0;width:6px;height:1.6px;
+  background:var(--m);border-radius:2px;transform:rotate(45deg)}
+.g-user{width:14px;height:15px;position:relative}
+.g-user i{position:absolute;left:3.5px;top:0;width:7px;height:7px;border-radius:50%;
+  border:1.6px solid var(--m)}
+.g-user::after{content:"";position:absolute;left:0;bottom:1px;width:14px;height:8px;
+  border:1.6px solid var(--m);border-bottom:none;border-radius:7px 7px 0 0}
+
+/* =====================================================================
+   FILTER SURFACES (panels B and C)
+   ===================================================================== */
+.sheetbar{
+  height:56px;padding:0 16px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid #F0F2F7;
+}
+.sheetbar .stitle{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--h);flex:1}
+.sheetbar .ssub{font-size:10px;font-weight:600;color:var(--m);margin-top:2px}
+.closeb{
+  width:32px;height:32px;border-radius:50%;background:var(--pc);flex:0 0 32px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:var(--b);line-height:1;
+}
+.backb{
+  width:32px;height:32px;border-radius:50%;background:var(--act);flex:0 0 32px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:var(--actT);line-height:1;padding-right:2px;
+}
+.grabber{
+  width:38px;height:4px;border-radius:999px;background:#DFE3EC;
+  margin:8px auto 0;
+}
+
+.slist{padding:0 16px}
+
+/* level-0 row: "All collections" */
+.allrow{
+  display:flex;align-items:center;gap:11px;
+  background:var(--act);border-radius:20px;padding:13px 14px;margin:12px 0 4px;
+}
+.allrow .an{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--actT);flex:1}
+.allrow .ad{font-size:10px;font-weight:600;color:rgba(255,255,255,.62);margin-top:2px}
+.allrow .tick{
+  width:22px;height:22px;border-radius:50%;background:#FFFFFF;flex:0 0 22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:var(--act);line-height:1;
+}
+
+.seclabel{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:16px 2px 4px;
+}
+.seclabel .sl{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gh)}
+.seclabel .sr{font-size:10px;font-weight:600;color:var(--disc)}
+.secwhy{
+  font-size:10.5px;line-height:1.45;color:var(--m);padding:0 2px 8px;
+}
+.secwhy b{font-weight:800;color:var(--b)}
+
+/* series row (level 1) */
+.srow{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 2px;border-bottom:1px solid #F1F3F8;
+}
+.srow:last-child{border-bottom:none}
+.scode{
+  flex:0 0 40px;height:26px;border-radius:8px;background:var(--pc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--gh);letter-spacing:.02em;
+}
+.sname{flex:1;min-width:0}
+.sname .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.sname .t{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--disc);margin-top:2px}
+.scount{font-size:11px;font-weight:700;color:var(--b);white-space:nowrap}
+.scount span{font-size:9px;font-weight:600;color:var(--disc);margin-left:3px}
+.chev{font-size:15px;font-weight:600;color:#C3C9D6;line-height:1;flex:0 0 9px;text-align:right}
+.tagnow{
+  display:inline-block;background:var(--act);color:var(--actT);border-radius:999px;
+  font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:2.5px 6px;line-height:1;margin-left:6px;vertical-align:1px;
+}
+.tagend{
+  display:inline-block;border:1px solid #DBE0EA;color:var(--m);border-radius:999px;
+  font-size:7.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;line-height:1;margin-left:6px;vertical-align:1px;
+}
+
+/* search field (level 2) */
+.searchf{
+  margin:12px 0 4px;height:42px;border-radius:999px;background:var(--pc);
+  display:flex;align-items:center;gap:9px;padding:0 15px;
+}
+.searchf .g-search i,.searchf .g-search::after{border-color:var(--m);background:var(--m)}
+.searchf .ph{font-size:12.5px;font-weight:600;color:var(--m)}
+.searchf .caret{width:1.5px;height:15px;background:var(--act);margin-left:-6px;opacity:.55}
+
+/* set row (level 2) */
+.setrow{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 2px;border-bottom:1px solid #F1F3F8;
+}
+.setrow:last-child{border-bottom:none}
+.setsym{
+  width:34px;height:34px;flex:0 0 34px;border-radius:10px;
+  border:1.5px dashed #C7CDDA;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:6.5px;font-weight:800;letter-spacing:.04em;color:#B2B8C6;line-height:1.15;
+}
+.setinfo{flex:1;min-width:0}
+.setinfo .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.setinfo .p{font-size:9.5px;font-weight:600;color:var(--m);margin-top:1px}
+.setinfo .p sup{font-size:7.5px;color:#C0C5D1}
+.setinfo .d{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--disc);margin-top:2px}
+.box{
+  width:23px;height:23px;flex:0 0 23px;border-radius:50%;
+  border:1.6px solid #D3D8E3;background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:transparent;line-height:1;
+}
+.box.on{background:var(--act);border-color:var(--act);color:var(--actT)}
+.setrow.sel{background:#FBFCFE}
+.setrow.fut .setinfo .n{color:var(--gone)}
+.setrow.fut .setsym{border-color:#E1E5ED;color:#D0D5DF}
+.setrow.fut .box{border-color:#E1E5ED}
+.soon{
+  display:inline-block;border:1px dashed var(--gone);color:var(--gone);border-radius:999px;
+  font-size:7.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  padding:2px 6px;line-height:1;margin-left:6px;vertical-align:1px;
+}
+
+/* bottom action bar on filter screens */
+.actionbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;
+  padding:14px 16px 26px;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.95) 34%,#FFFFFF 100%);
+  display:flex;align-items:center;gap:10px;
+}
+.applybtn{
+  flex:1;height:50px;border-radius:999px;background:var(--act);color:var(--actT);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:14px;font-weight:800;letter-spacing:-.01em;
+  box-shadow:0 12px 26px rgba(20,22,28,.22);
+}
+.applybtn .cnt{
+  background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px;
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;
+}
+.clearbtn{
+  height:50px;padding:0 18px;border-radius:999px;background:var(--pc);color:var(--b);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:700;
+}
+
+/* selected-chip tray on level 2 */
+.tray{display:flex;gap:6px;padding:8px 0 2px;flex-wrap:wrap}
+.tchip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--pc);border-radius:999px;padding:6px 9px;
+  font-size:10.5px;font-weight:700;color:var(--b);line-height:1;
+}
+.tchip .x{font-size:11px;color:var(--m);font-weight:700}
+
+/* ============================ annotations =========================== */
+.annot{max-width:1330px;margin:52px auto 0}
+.annot > h2{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.annot > p.lede{font-size:13px;color:#61667A;margin:6px 0 22px;max-width:96ch;line-height:1.55}
+.qrow{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}
+.qcol{
+  flex:1 1 300px;min-width:280px;
+  background:#FFFFFF;border-radius:24px;padding:20px;
+  box-shadow:0 1px 2px rgba(20,22,28,.07);
+  display:flex;flex-direction:column;
+}
+.qcol .qk{
+  display:inline-block;align-self:flex-start;
+  border:1px solid #E2E6EF;border-radius:999px;padding:3px 9px;margin-bottom:10px;
+  font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#7A8090;
+}
+.qcol .qk.blocker{background:#EE1515;border-color:#EE1515;color:#FFFFFF}
+.qcol h3{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#14161C;margin-bottom:8px;line-height:1.25}
+.qcol p{font-size:12.5px;line-height:1.55;color:#3E4453;margin-bottom:9px}
+.qcol p:last-child{margin-bottom:0}
+.qcol b{font-weight:800;color:#14161C}
+.qcol code{font-family:var(--mono);font-size:11px;background:#F1F3F8;padding:1px 5px;border-radius:5px;color:#3E4453}
+.qcol ul{margin:0 0 9px 16px}
+.qcol li{font-size:12.5px;line-height:1.5;color:#3E4453;margin-bottom:5px}
+
+.footnote{
+  max-width:1330px;margin:20px auto 0;background:#FFFFFF;border-radius:20px;padding:18px 22px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.footnote h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#7A8090;margin-bottom:8px}
+.footnote p{font-size:12.5px;line-height:1.6;color:#3E4453;margin-bottom:7px}
+.footnote p:last-child{margin-bottom:0}
+.footnote b{font-weight:800;color:#14161C}
+.footnote code{font-family:var(--mono);font-size:11px;background:#F1F3F8;padding:1px 5px;border-radius:5px;color:#3E4453}
+.dag{color:#EE1515;font-weight:800}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div class="doc-kicker">Pokemon TCG Watcher &middot; key screens &middot; iOS (Android to follow) &middot; supersedes key-feed.html</div>
+  <div class="doc-title">Feed grouped by collection &mdash; and the two-level collection filter</div>
+  <div class="doc-sub">The IA has inverted. Products are grouped by <b>collection / expansion</b>, not by retailer;
+    the retailer is now a small colourless tag on the card. Theme, palette and all four card-state treatments are
+    carried over unchanged from <b>&ldquo;Poke Bright (Held)&rdquo;</b>. Brand yellow <b>#FFCB05</b> remains reserved for alerts only.
+    Set names are shown in <b>English</b> with the Brazilian-Portuguese name as muted secondary type &mdash; that choice is
+    <b>still open</b>, see <span class="dag">&dagger;</span> below.</div>
+</div>
+
+<div class="stage">
+
+<!-- ==================================================================
+     PANEL A — FEED GROUPED BY COLLECTION
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Panel A</div>
+    <div class="pt">Feed &mdash; grouped by collection</div>
+    <div class="pd">One infinite stream, sectioned by expansion, newest release first.
+      Every card carries a retailer tag. Unmatched products get an honest bucket at the bottom.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="appbar">
+      <div>
+        <h1>Watching</h1>
+        <div class="sub">2 retailers &middot; 161 sets tracked &middot; 1 min ago</div>
+      </div>
+      <div class="filter-btn"><i></i></div>
+    </div>
+
+    <!-- affiliate disclosure: one instance, attached to the feed -->
+    <div class="disclosure"><span class="dot"></span>We may earn a commission</div>
+
+    <!-- collection filter promoted to a persistent state strip; tapping opens Panel B -->
+    <div class="fstrip">
+      <span class="fchip on">All collections</span>
+      <span class="fchip">Sort <span class="cv">Newest</span></span>
+      <span class="fchip ghost">In stock only</span>
+    </div>
+
+    <div class="feed">
+
+      <!-- ============== COLLECTION 1 — PITCH BLACK (17 Jul 2026) ============== -->
+      <div class="chead">
+        <div class="csym">SET<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Pitch Black</div>
+          <div class="cpt">Negro Absoluto <sup>&dagger;</sup></div>
+          <div class="cmeta">Mega Evolution &middot; 17 Jul 2026</div>
+        </div>
+        <div class="ccount">4 in stock</div>
+      </div>
+
+      <div class="grid">
+
+        <!-- STATE 1 — NEW: loud by FLOOD -->
+        <div class="card is-new">
+          <div class="well"><span class="shot q-lowres pix"></span></div>
+          <div class="statusline"><span class="pill-new">New</span></div>
+          <div class="title">Pokemon TCG: Pitch Black Elite Trainer Box</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">49,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+
+        <!-- STATE 2 — BACK IN STOCK: loud by FRAME + RIBBON -->
+        <div class="card is-back">
+          <div class="ribbon"><span class="rot">&#8634;</span>Back in stock</div>
+          <div class="well"><span class="shot q-pillar"></span></div>
+          <div class="statusline">
+            <span class="back-note"><span class="rot">&#8634;</span>Back 14 min ago</span>
+          </div>
+          <div class="title">Pokemon TCG: Pitch Black Booster Bundle</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">29,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+
+      </div>
+
+      <!-- ============== COLLECTION 2 — CHAOS RISING (22 May 2026) ============== -->
+      <div class="chead">
+        <div class="csym">SET<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Chaos Rising</div>
+          <div class="cpt">Ascens&atilde;o do Caos <sup>&dagger;</sup></div>
+          <div class="cmeta">Mega Evolution &middot; 22 May 2026</div>
+        </div>
+        <div class="ccount">2 in stock</div>
+      </div>
+
+      <div class="grid">
+
+        <!-- STATE 3 — IN STOCK, ordinary: calm, neutral, no tint -->
+        <div class="card is-ok">
+          <div class="well"><span class="shot q-thumb pix"></span></div>
+          <div class="statusline"><span class="ok-note"><span class="dot"></span>In stock</span></div>
+          <div class="title">Pokemon TCG: Chaos Rising Booster Pack</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">5,49 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+
+        <!-- STATE 4 — OUT OF STOCK: grey, demoted -->
+        <div class="card is-gone">
+          <div class="well"><span class="shot q-letter"></span></div>
+          <div class="statusline"><span class="pill-gone">Out of stock</span></div>
+          <div class="title">Pokemon TCG: Chaos Rising Booster Box</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">169,99 EUR</span><span class="cta-off">+</span></div>
+        </div>
+
+      </div>
+
+      <!-- ============== UNMATCHED BUCKET — honest, not hidden ============== -->
+      <div class="chead">
+        <div class="csym none">NO<br>SYM</div>
+        <div class="cinfo">
+          <div class="cname">Unmatched</div>
+          <div class="cpt">Retailer title does not name a set</div>
+          <div class="cmeta">No expansion &middot; manual alias needed</div>
+        </div>
+        <div class="ccount warn">7 items</div>
+      </div>
+
+      <!-- partial row, genuinely clipped by the device edge: infinite scroll continues -->
+      <div class="grid">
+        <div class="card is-ok">
+          <div class="well"><span class="shot q-crop"></span></div>
+          <div class="statusline"><span class="ok-note"><span class="dot"></span>In stock</span></div>
+          <div class="title">Pokemon TCG Tin Colecionavel</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Continente</span></div>
+          <div class="buyrow"><span class="price">24,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+        <div class="card is-ok">
+          <div class="well"><span class="shot q-jpeg band"></span></div>
+          <div class="statusline"><span class="ok-note"><span class="dot"></span>In stock</span></div>
+          <div class="title">Pokemon Cartas Blister 3 Booster Sortido</div>
+          <div class="tagrow"><span class="rtag"><span class="rd"></span>Toys R Us</span></div>
+          <div class="buyrow"><span class="price">14,99 EUR</span><span class="cta">&#8599;</span></div>
+        </div>
+      </div>
+
+    </div><!-- /feed -->
+
+    <div class="scrim"></div>
+
+    <nav class="pillnav">
+      <div class="navitem active"><span class="g-grid"><i></i><i></i><i></i><i></i></span></div>
+      <div class="navitem"><span class="g-bell"><i></i></span></div>
+      <div class="navitem"><span class="g-search"><i></i></span></div>
+      <div class="navitem"><span class="g-user"><i></i></span></div>
+    </nav>
+
+  </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PANEL B — FILTER, LEVEL 1 (SERIES)
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Panel B</div>
+    <div class="pt">Filter &mdash; level 1, series</div>
+    <div class="pd">Entry point. &ldquo;All collections&rdquo; is the default and stays at the top.
+      Below it the 12 series collapse ~161 sets into a scannable list. This is why the filter is two-level.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen sheet">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="grabber"></div>
+
+    <div class="sheetbar">
+      <div class="stitle">Collections
+        <div class="ssub">161 sets across 12 series</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <div class="slist">
+
+      <!-- default / escape hatch, always first -->
+      <div class="allrow">
+        <div style="flex:1">
+          <div class="an">All collections</div>
+          <div class="ad">Everything, including unmatched products</div>
+        </div>
+        <div class="tick">&#10003;</div>
+      </div>
+
+      <div class="seclabel">
+        <span class="sl">Or pick a series</span>
+        <span class="sr">12</span>
+      </div>
+      <div class="secwhy">A flat list of <b>161 sets</b> cannot be scanned on a phone.
+        Series first, sets second &mdash; pick a series to drill in.</div>
+
+      <!-- 12 series, newest series first, counts sum to 161 -->
+      <div class="srow">
+        <div class="scode">me</div>
+        <div class="sname">
+          <div class="n">Mega Evolution <span class="tagnow">Current</span></div>
+          <div class="t">2025&ndash;2026 &middot; 3 sets this year</div>
+        </div>
+        <div class="scount">8<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">tcgp</div>
+        <div class="sname">
+          <div class="n">Pokemon TCG Pocket</div>
+          <div class="t">Digital-origin sets &middot; limited PT retail</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">sv</div>
+        <div class="sname">
+          <div class="n">Scarlet &amp; Violet <span class="tagend">Concluded</span></div>
+          <div class="t">2023&ndash;2025</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">swsh</div>
+        <div class="sname">
+          <div class="n">Sword &amp; Shield</div>
+          <div class="t">2020&ndash;2022</div>
+        </div>
+        <div class="scount">21<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">sm</div>
+        <div class="sname">
+          <div class="n">Sun &amp; Moon</div>
+          <div class="t">2017&ndash;2019</div>
+        </div>
+        <div class="scount">16<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">xy</div>
+        <div class="sname">
+          <div class="n">XY</div>
+          <div class="t">2014&ndash;2016</div>
+        </div>
+        <div class="scount">17<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">bw</div>
+        <div class="sname">
+          <div class="n">Black &amp; White</div>
+          <div class="t">2011&ndash;2013</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">col</div>
+        <div class="sname">
+          <div class="n">Call of Legends</div>
+          <div class="t">2011</div>
+        </div>
+        <div class="scount">2<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">hgss</div>
+        <div class="sname">
+          <div class="n">HeartGold &amp; SoulSilver</div>
+          <div class="t">2010</div>
+        </div>
+        <div class="scount">9<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">dp</div>
+        <div class="sname">
+          <div class="n">Diamond &amp; Pearl</div>
+          <div class="t">2007&ndash;2009</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">ex</div>
+        <div class="sname">
+          <div class="n">EX</div>
+          <div class="t">2003&ndash;2007</div>
+        </div>
+        <div class="scount">17<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">base</div>
+        <div class="sname">
+          <div class="n">Base</div>
+          <div class="t">1996&ndash;2003</div>
+        </div>
+        <div class="scount">15<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+    </div>
+
+    <div class="actionbar">
+      <div class="applybtn">Show feed <span class="cnt">All</span></div>
+    </div>
+
+  </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PANEL C — FILTER, LEVEL 2 (SETS WITHIN A SERIES)
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Panel C</div>
+    <div class="pt">Filter &mdash; level 2, sets in Mega Evolution</div>
+    <div class="pd">Drilled in. Multi-select rows with a reserved set-symbol slot, release dates, and a search
+      field for people who already know the set name. Selection carries back to Panel A.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen sheet">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="grabber"></div>
+
+    <div class="sheetbar">
+      <div class="backb">&#8249;</div>
+      <div class="stitle">Mega Evolution
+        <div class="ssub">series <code style="font-family:var(--mono)">me</code> &middot; 8 sets &middot; current</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <div class="slist">
+
+      <!-- search: for people who already know the set name -->
+      <div class="searchf">
+        <span class="g-search"><i></i></span>
+        <span class="ph">Search sets</span>
+        <span class="caret"></span>
+      </div>
+
+      <!-- current selection, visible before you scroll -->
+      <div class="tray">
+        <span class="tchip">Chaos Rising <span class="x">&#10005;</span></span>
+        <span class="tchip">Pitch Black <span class="x">&#10005;</span></span>
+      </div>
+
+      <div class="seclabel">
+        <span class="sl">Sets &middot; newest first</span>
+        <span class="sr">2 of 8 selected</span>
+      </div>
+
+      <!-- newest-first, matching the feed sort -->
+      <div class="setrow fut">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Delta Reign <span class="soon">Upcoming</span></div>
+          <div class="p">Reinado Delta <sup>&dagger;</sup></div>
+          <div class="d">6 Nov 2026</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">30th Celebration</div>
+          <div class="p">Celebra&ccedil;&atilde;o de 30 Anos <sup>&dagger;</sup></div>
+          <div class="d">16 Sep 2026</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+      <div class="setrow sel">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Pitch Black</div>
+          <div class="p">Negro Absoluto <sup>&dagger;</sup></div>
+          <div class="d">17 Jul 2026</div>
+        </div>
+        <div class="box on">&#10003;</div>
+      </div>
+
+      <div class="setrow sel">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Chaos Rising</div>
+          <div class="p">Ascens&atilde;o do Caos <sup>&dagger;</sup></div>
+          <div class="d">22 May 2026</div>
+        </div>
+        <div class="box on">&#10003;</div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Perfect Order</div>
+          <div class="p">Ordem Perfeita <sup>&dagger;</sup></div>
+          <div class="d">27 Mar 2026</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Ascended Heroes</div>
+          <div class="p">Her&oacute;is Ascendentes <sup>&dagger;</sup></div>
+          <div class="d">30 Jan 2026</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Phantasmal Flames</div>
+          <div class="p">Chamas Fantasmag&oacute;ricas <sup>&dagger;</sup></div>
+          <div class="d">14 Nov 2025</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Mega Evolution</div>
+          <div class="p">Mega Evolu&ccedil;&atilde;o <sup>&dagger;</sup></div>
+          <div class="d">26 Sep 2025</div>
+        </div>
+        <div class="box">&#10003;</div>
+      </div>
+
+    </div>
+
+    <div class="actionbar">
+      <div class="clearbtn">Clear</div>
+      <div class="applybtn">Apply <span class="cnt">2 sets</span></div>
+    </div>
+
+  </div>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<!-- ==================================================================
+     ANNOTATIONS — OPEN QUESTIONS
+     ================================================================== -->
+<div class="annot">
+  <h2>Open questions this mock does not answer</h2>
+  <p class="lede">Three unresolved items. The first two are operator decisions; the third is a product surface
+    that does not exist yet. All three are logged in <code>.memlog.md</code> and none of them are settled by
+    anything drawn above.</p>
+
+  <div class="qrow">
+
+    <div class="qcol">
+      <div class="qk">Open &middot; operator decision</div>
+      <h3>Display language is undecided <span class="dag">&dagger;</span></h3>
+      <p><b>pt-PT does not exist.</b> The canonical dataset (TCGdex) ships English and a Brazilian
+        Portuguese locale. Portugal predominantly receives <b>English-language product</b>, so the
+        Brazilian set name may not match the words printed on the box the collector is holding.</p>
+      <p>Every panel above shows the <b>English</b> name as primary with the Brazilian Portuguese
+        underneath in muted type, marked <span class="dag">&dagger;</span>. That is a placeholder, not a decision.
+        The three live options are: English only; English primary with pt-BR secondary (as drawn);
+        or pt-BR primary. Interface chrome language (&ldquo;In stock&rdquo;, &ldquo;Back in stock&rdquo;) is a
+        <b>separate</b> question from set-name language and can be answered independently.</p>
+    </div>
+
+    <div class="qcol">
+      <div class="qk blocker">Blocker &middot; unvalidated</div>
+      <h3>Do the retailer titles even name the expansion?</h3>
+      <p>The entire IA above rests on one unproven assumption: that a product title scraped from
+        <code>toysrus.pt</code> or <code>continente.pt</code> contains enough text to match it to one of
+        the ~161 expansions.</p>
+      <p>Real-looking counter-examples already in the mock: <b>&ldquo;Pokemon TCG Tin Colecionavel&rdquo;</b> and
+        <b>&ldquo;Pokemon Cartas Blister 3 Booster Sortido&rdquo;</b> name no set at all. If that is the majority
+        case rather than the exception, collection grouping <b>does not work</b> and the feed has to fall
+        back to a different primary axis.</p>
+      <p><b>Required before build:</b> scrape a sample of both catalogues and measure the actual
+        match rate. If it is below roughly 60&ndash;70%, the &ldquo;Unmatched&rdquo; bucket stops being a
+        long tail and becomes the feed.</p>
+    </div>
+
+    <div class="qcol">
+      <div class="qk">Missing surface</div>
+      <h3>Manual alias override for unmatched products</h3>
+      <p>Automatic normalisation will never reach 100%. The <b>&ldquo;Unmatched&rdquo;</b> section in Panel A is the
+        honest symptom; the cure is a surface that does not exist yet:</p>
+      <ul>
+        <li>A way to open an unmatched product and <b>assign it to a set by hand</b>.</li>
+        <li>A persisted <b>alias table</b> (retailer title fragment &rarr; set id) so the same product never has
+          to be fixed twice, and so sibling listings resolve automatically.</li>
+        <li>A decision on <b>who does it</b>: operator-only maintenance screen, or a user-facing
+          &ldquo;suggest a set&rdquo; affordance.</li>
+        <li>What happens when an alias later conflicts with an improved automatic match.</li>
+      </ul>
+      <p>Until this exists, unmatched products are visible but <b>unfilterable</b> &mdash; they can never be
+        reached by a collection filter, only by scrolling to the bottom bucket.</p>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <h3>Carried forward unchanged from key-feed.html</h3>
+    <p><b>Palette:</b> every hex on this page is taken from &ldquo;Poke Bright (Held)&rdquo; light mode.
+      <code>#FFCB05</code> appears on alert states only. <code>#EE1515</code> appears on the NEW badge only.
+      <code>#14161C</code> is the sole high-contrast accent (CTAs, active nav, apply button, headings).
+      The retired import-001 pastels <code>#E3F0FF</code> / <code>#FFF1CC</code> / <code>#FFE4E4</code>
+      remain unused.</p>
+    <p><b>Card states:</b> NEW floods <code>#FFCB05</code> + red badge. BACK IN STOCK is white framed
+      <code>#FFCB05</code> with a top ribbon and elapsed time. IN STOCK is plain <code>#FFFFFF</code> with a
+      <code>#12A150</code> dot. OUT OF STOCK is <code>#EDF0F7</code>, image greyscaled 42%, price struck,
+      CTA hollowed. Geometry is identical across all four so nothing reflows.</p>
+    <p><b>Retailer tag:</b> deliberately has <i>no</i> colour coding. In this system colour means state;
+      giving Toys R Us and Continente their own hues would re-introduce exactly the clutter the tint-encodes-state
+      decision removed. The tag is an outlined neutral pill in a fixed slot under the title &mdash; it never sits on
+      top of the (low-quality, inconsistent) retailer image.</p>
+    <p><b>Set symbol slots</b> are drawn as empty dashed squares. TCGdex supplies real symbol and logo assets;
+      this mock makes no network requests, so the slot is reserved rather than filled.</p>
+  </div>
+</div>
+
+</body>
+</html>

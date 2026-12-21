@@ -1,0 +1,353 @@
+/*
+ * The feed screen, built from DESIGN.md.
+ *
+ * Tokens are lifted verbatim from the approved mock (`mockups/key-feed-collections.html`); the
+ * phone-frame chrome around it is not, because that was documentation furniture and this is the
+ * product. Where the mock and DESIGN.md disagree, DESIGN.md wins — it is the spine.
+ */
+
+:root{
+  --page:#F7F8FC;   /* surface.page        */
+  --card:#FFFFFF;   /* surface.card        */
+  --act:#14161C;    /* accent.action       */
+  --actT:#FFFFFF;
+  --h:#14161C;      /* text.heading        */
+  --b:#3E4453;      /* text.body           */
+  --m:#686E7D;      /* text.muted          */
+  --pc:#EDF0F7;     /* price.container     */
+  --loud:#FFCB05;   /* alert.loudSurface   */
+  --loudT:#1A1400;  /* alert.loudText      */
+  --badge:#E91515;  /* alert.badge         */
+  --badgeT:#FFFFFF;
+  --gh:#5B6274;     /* group.header        */
+  --ok:#12A150;     /* stock.available     */
+  --gone:#686C75;   /* stock.gone          */
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:var(--sans);
+  background:var(--page);
+  color:var(--b);
+  /* Above 430px this is a centred column, not a stretched grid: DESIGN.md fixes the feed at two
+     cards per row, so extra width would have to go somewhere the spine does not allow. */
+  max-width:430px;
+  margin:0 auto;
+  min-height:100dvh;
+  position:relative;
+}
+
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* ============================ app bar ============================== */
+/* `env()` resolves to 0 in a browser and to the notch height on a home-screen iPhone, so one rule
+   covers both without a user-agent test. */
+.appbar{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:calc(20px + env(safe-area-inset-top)) 16px 12px;gap:12px}
+.appbar h1{font-size:26px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1}
+.appbar .sub{font-size:11px;font-weight:600;color:var(--m);margin-top:3px;letter-spacing:.01em}
+.profile-btn{
+  width:38px;height:38px;border-radius:50%;background:var(--act);
+  display:flex;align-items:center;justify-content:center;flex:0 0 38px;position:relative;
+}
+/* 38px is under the 44pt floor the Accessibility Floor sets, so the hit area is extended past the
+   painted circle the same way the card CTA does it. */
+.profile-btn::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px}
+.profile-btn .g-user i{border-color:var(--actT)}
+.profile-btn .g-user::after{border-color:var(--actT)}
+
+/* ========================== filter strip =========================== */
+.fstrip{display:flex;gap:6px;padding:0 16px 10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.fstrip::-webkit-scrollbar{display:none}
+.fchip{font-size:10.5px;font-weight:700;letter-spacing:-.005em;line-height:1;padding:8px 12px;border-radius:999px;white-space:nowrap;background:#FFFFFF;color:var(--b);border:1px solid #E2E6EF}
+.fchip.on{background:var(--act);color:var(--actT);border-color:var(--act)}
+.fchip .cv{opacity:.62;font-weight:600}
+.fchip.ghost{color:var(--m);background:transparent;border-style:dashed;border-color:#D3D8E3}
+
+/* ============================== feed =============================== */
+/* Bottom padding clears the pill nav and the home indicator, so the last card can always be
+   scrolled clear of both rather than parking underneath them. */
+.feed{padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+
+.chead{display:flex;align-items:center;gap:10px;padding:7px 2px 9px}
+.csym{width:36px;height:36px;flex:0 0 36px;border-radius:11px;border:1.5px dashed #C7CDDA;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:7px;font-weight:800;letter-spacing:.05em;color:#B2B8C6;line-height:1.15}
+.csym.none{border-style:dotted;background:var(--pc)}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:15.5px;font-weight:800;letter-spacing:-.028em;color:var(--h);line-height:1.1}
+/* letter-spacing reset: `.cname`'s negative tracking is tuned for Latin and crowds CJK glyphs. */
+.cja{font-size:10.5px;font-weight:700;letter-spacing:0;color:var(--m);margin-left:7px}
+.cmeta{font-size:8.5px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--m);margin-top:3px}
+/* Not tracked-uppercase like `.cmeta`: this line is a hedge, and shouting a hedge reads as a claim. */
+.cen{font-size:10.5px;font-weight:600;color:var(--m);margin-top:2px}
+.ccount{flex:0 0 auto;background:var(--pc);color:var(--b);font-size:9.5px;font-weight:800;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.ccount.warn{background:transparent;border:1px dashed var(--gone);color:var(--gone);font-weight:700}
+
+/* Two per row, always. Never one-up, three-up, or masonry — DESIGN.md is explicit. */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+/* Card geometry is identical in all four states. Only colour changes, so nothing reflows when a
+   product goes from in-stock to sold-out under the user's thumb.
+   A <button>, not an <a>: a card is a product and a merged product has no one URL to open. The
+   outbound links live on the retailer rows in the product sheet. */
+.card{background:var(--card);border-radius:22px;padding:8px 8px 10px;border:2px solid transparent;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;width:100%;text-align:left}
+.card.is-new{background:var(--loud);border-color:var(--loud)}
+.card.is-back{background:var(--card);border-color:var(--loud);padding-top:0}
+.card.is-gone{background:var(--pc)}
+
+.ribbon{margin:0 -8px 8px;background:var(--loud);color:var(--loudT);font-size:9px;font-weight:800;
+  letter-spacing:.11em;text-transform:uppercase;padding:5px 8px;display:flex;align-items:center;gap:5px;justify-content:center}
+
+/* Contained, never cropped: box art is the product, and a crop removes the set logo people scan for. */
+.well{height:72px;border-radius:14px;background:#FFFFFF;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;flex:0 0 72px}
+.well img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.card.is-gone .well{background:#E4E8F0}
+.card.is-gone .well img,.card.is-gone .fallback{filter:grayscale(1) opacity(.42)}
+/* No art yet. Held at 0.6 opacity and inset, never tinted, so an absent image reads as absent
+   rather than as a product with a grey box for a face. */
+.fallback{position:absolute;inset:12px;border-radius:8px;border:1.5px solid var(--gone);opacity:.6;
+  display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--gone)}
+
+.statusline{height:16px;display:flex;align-items:center;margin-top:7px}
+.pill-new{background:var(--badge);color:var(--badgeT);font-size:8.5px;font-weight:800;letter-spacing:.13em;
+  text-transform:uppercase;padding:3px 8px;border-radius:999px;line-height:1}
+.back-note{color:var(--loudT);font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:4px}
+.ok-note{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:600;color:var(--b)}
+.ok-note .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:0 0 6px}
+.pill-gone{border:1px solid var(--gone);color:var(--gone);background:transparent;font-size:8.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;padding:2.5px 8px;border-radius:999px;line-height:1}
+.rot{display:inline-block}
+
+.title{margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.26;letter-spacing:-.008em;color:var(--h);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:29px}
+.card.is-new .title{color:var(--loudT)}
+.card.is-gone .title{color:var(--gone);font-weight:600}
+
+/* Deliberately colourless, and now a count rather than a name (operator decision 2026-10-06). The
+   retailer never was a grouping or a brand moment here; it is no longer on the card at all, because
+   naming one of several shops from the feed reads as a recommendation. The geometry is unchanged,
+   so removing the name did not shorten a single card. */
+.tagrow{height:17px;display:flex;align-items:center;margin-top:4px}
+.rtag{display:inline-flex;align-items:center;border:1px solid #DBE0EA;border-radius:999px;background:transparent;
+  font-size:8.5px;font-weight:700;letter-spacing:.02em;line-height:1;color:var(--m);padding:3px 7px;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.is-new .rtag{border-color:rgba(26,20,0,.22);color:rgba(26,20,0,.62)}
+.card.is-gone .rtag{border-color:#D5DAE4;color:var(--gone)}
+.card.is-back .rtag{border-color:#E3DCC0}
+
+/* `min-height` holds this row at the height the 30px circular CTA used to give it, so removing
+   the CTA did not quietly shorten every card and break the identical-geometry rule. */
+.buyrow{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto;padding-top:7px;min-height:37px}
+.pricebox{display:flex;align-items:center;gap:5px;min-width:0}
+.price{background:var(--pc);color:var(--h);font-size:11px;font-weight:800;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;line-height:1}
+.from{font-size:8.5px;font-weight:700;letter-spacing:.02em;color:var(--m)}
+.card.is-new .price{background:#FFFFFF}
+.card.is-gone .price{background:transparent;border:1px solid var(--gone);color:var(--gone);font-weight:600;
+  text-decoration:line-through;text-decoration-thickness:1px}
+.card.is-gone .from{color:var(--gone)}
+
+/* Not a control — the whole card is the control. This is the affordance saying so. */
+.chev-go{flex:0 0 auto;color:var(--act);font-size:20px;font-weight:600;line-height:1}
+.card.is-gone .chev-go{color:var(--gone)}
+
+/* ============================= glyphs ============================== */
+.g-user{width:14px;height:15px;position:relative}
+.g-user i{position:absolute;left:3.5px;top:0;width:7px;height:7px;border-radius:50%;border:1.6px solid var(--m)}
+.g-user::after{content:"";position:absolute;left:0;bottom:1px;width:14px;height:8px;border:1.6px solid var(--m);border-bottom:none;border-radius:7px 7px 0 0}
+
+/* ============================== sheets ============================= */
+/*
+ * One bottom sheet, two tenants: the collections filter and the product detail. They share the
+ * scrim, the grabber, the title bar, Escape-to-close and the scroll container; only `#slist`
+ * differs. A second set of all that would be the same dialog written twice.
+ *
+ * Collections is two levels, because a flat list of 161 sets cannot be scanned on a phone —
+ * series first, sets second. Only series that hold stock are listed: a filter row that leads to
+ * an empty screen is a dead end dressed as a choice (operator reversal, 2026-10-06).
+ */
+.sheet-scrim{position:fixed;inset:0;background:rgba(20,22,28,.34);z-index:40;border:none;width:100%;height:100%}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;width:100%;max-width:430px;
+  max-height:86dvh;background:#FFFFFF;border-radius:28px 28px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet[hidden],.sheet-scrim[hidden]{display:none}
+
+.grabber{width:38px;height:4px;border-radius:999px;background:#DFE3EC;margin:8px auto 0;flex:0 0 4px}
+.sheetbar{height:56px;padding:0 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #F0F2F7;flex:0 0 56px}
+.sheetbar .stitle{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--h);flex:1;min-width:0}
+.sheetbar .ssub{font-size:10px;font-weight:600;color:var(--m);margin-top:2px}
+.closeb{width:32px;height:32px;border-radius:50%;background:var(--pc);flex:0 0 32px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--b);line-height:1}
+.backb{width:32px;height:32px;border-radius:50%;background:var(--act);flex:0 0 32px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--actT);line-height:1;padding-right:2px}
+
+.slist{padding:0 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;flex:1}
+
+/* The default, and the escape hatch. Always first, always reachable in one tap. */
+.allrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:var(--act);border-radius:20px;padding:13px 14px;margin:12px 0 4px}
+.allrow .an{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--actT)}
+.allrow .ad{font-size:10px;font-weight:600;color:rgba(255,255,255,.62);margin-top:2px}
+.allrow .tick{width:22px;height:22px;border-radius:50%;background:#FFFFFF;flex:0 0 22px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--act);line-height:1}
+
+.seclabel{display:flex;align-items:baseline;justify-content:space-between;padding:16px 2px 4px}
+.seclabel .sl{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gh)}
+.seclabel .sr{font-size:10px;font-weight:600;color:var(--m)}
+.secwhy{font-size:10.5px;line-height:1.45;color:var(--m);padding:0 2px 8px}
+.secwhy b{font-weight:800;color:var(--b)}
+
+/* 44pt minimum: these rows are the whole navigation, and they are tapped with a thumb. */
+.srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 2px;min-height:44px;border-bottom:1px solid #F1F3F8}
+.srow:last-child{border-bottom:none}
+.srow.sel{background:#FBFCFE}
+.scode{flex:0 0 40px;height:26px;border-radius:8px;background:var(--pc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:9.5px;font-weight:700;color:var(--gh);letter-spacing:.02em}
+.sname{flex:1;min-width:0}
+.sname .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.sname .t{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin-top:2px}
+.scount{font-size:11px;font-weight:700;color:var(--b);white-space:nowrap}
+.scount span{font-size:9px;font-weight:600;color:var(--m);margin-left:3px}
+.chev{font-size:15px;font-weight:600;color:#C3C9D6;line-height:1;flex:0 0 9px;text-align:right}
+.tagnow{display:inline-block;background:var(--act);color:var(--actT);border-radius:999px;
+  font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2.5px 6px;line-height:1;margin-left:6px;vertical-align:1px}
+
+.setrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:9px 2px;min-height:44px;border-bottom:1px solid #F1F3F8}
+.setrow:last-child{border-bottom:none}
+.setsym{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1.5px dashed #C7CDDA;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:6.5px;font-weight:800;letter-spacing:.04em;color:#B2B8C6;line-height:1.15}
+.setinfo{flex:1;min-width:0}
+.setinfo .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.setinfo .d{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin-top:2px}
+
+/* =========================== product page ========================= */
+/*
+ * The retailer list is the screen. Everything above it is identification — is this the box I
+ * meant? — and everything below it is provenance. The decision happens in `.olist`, which is why
+ * every price is on screen at once and no row is styled as the recommended one.
+ *
+ * A page, not a sheet. `#home` and `#page` are the two destinations and exactly one is ever
+ * visible; swapping them rather than layering means the feed is not sitting half-covered behind a
+ * drawer while the user reads prices, and the browser Back button does the obvious thing.
+ */
+.home[hidden],.page[hidden]{display:none}
+
+/* Mirrors the feed app bar's safe-area handling, so the two destinations start at the same y. */
+.pbar{display:flex;align-items:center;gap:12px;
+  padding:calc(20px + env(safe-area-inset-top)) 16px 12px}
+.pback{width:36px;height:36px;border-radius:50%;background:var(--act);flex:0 0 36px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:700;color:var(--actT);line-height:1;padding-right:2px;position:relative}
+/* 36px painted, 44pt tapped — same trick as `.profile-btn`. */
+.pback::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px}
+.pbartitle{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--m);
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The bar is uppercase-tracked; カタカナ has no case and the tracking only pushes it apart. */
+.pja{text-transform:none;letter-spacing:0;font-weight:600;margin-left:7px}
+
+.pbody{padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+
+.phero{height:148px;border-radius:18px;background:#FFFFFF;border:1px solid #EDEFF5;margin:14px 0 0;
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.phero img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pstatus{display:flex;align-items:center;gap:7px;min-height:22px;margin-top:10px}
+/* The freshness stamp sits in the same line as the stock claim, because apart from it the claim
+   is an assertion the screen is not entitled to make. */
+.pfresh{font-size:9.5px;font-weight:600;color:var(--m)}
+/* The title moved into the body when this became a page: the bar carries the collection the
+   product came from, the way the mobile stack screen does. */
+.pname{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--h);line-height:1.2;margin-top:8px}
+.psub{font-size:10px;font-weight:600;color:var(--m);margin-top:3px}
+
+.olist{display:flex;flex-direction:column}
+/* 44pt floor, with room to spare: these rows carry money and are tapped with a thumb. */
+.orow{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 2px;
+  border-bottom:1px solid #F1F3F8}
+.orow:last-child{border-bottom:none}
+.omain{flex:1;min-width:0}
+.oshop{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--h);line-height:1.15}
+.ostate{display:block;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ok);margin-top:3px}
+.od{display:block;font-size:10px;font-weight:600;color:var(--m);margin-top:4px;line-height:1.35}
+.oend{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.oprice{background:var(--pc);color:var(--h);font-size:13px;font-weight:800;letter-spacing:-.015em;
+  padding:7px 11px;border-radius:999px;line-height:1}
+.oglyph{font-size:13px;font-weight:700;color:var(--act);line-height:1}
+/* A shop that does not have it is still worth showing — it is where the product was, and where it
+   may come back. Drained, never hidden. */
+.orow.is-gone .oshop{color:var(--gone);font-weight:700}
+.orow.is-gone .ostate{color:var(--gone)}
+.orow.is-gone .oprice{background:transparent;border:1px solid var(--gone);color:var(--gone);font-weight:600;
+  text-decoration:line-through;text-decoration-thickness:1px}
+
+.pnote{font-size:10.5px;line-height:1.45;color:var(--m);background:var(--pc);border-radius:14px;padding:11px 12px;margin-top:12px}
+.pgone{font-size:11px;line-height:1.5;color:var(--b);background:var(--pc);border-radius:16px;padding:13px 14px;margin-top:12px}
+.pgone b{display:block;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--h);margin-bottom:4px}
+
+/* ============================== watching =============================== */
+/* Two pills, at most one lit. They are the only control on the page that does not send the reader
+   out to a shop, so they sit above the retailer list — after the gone block when there is one, so
+   that its closing sentence runs straight into the control that makes it true. Deliberately
+   smaller than a retailer row: watching is a side bet, buying is the act.
+   `min-height` holds the 44pt touch target the painted size would otherwise lose. */
+.wrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.wpill{display:inline-flex;align-items:center;min-height:36px;padding:9px 15px;border-radius:999px;
+  border:1px solid #D9DEE9;background:#FFFFFF;color:var(--b);
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+/* On is filled, not ticked: at this size a tick is a detail and the state has to survive a glance. */
+.wpill.on{background:var(--act);border-color:var(--act);color:var(--actT)}
+/* The silence-by-default disclosure. Muted and small — it is a standing fact, not a warning. */
+.pwatchnote{font-size:9.5px;line-height:1.45;color:var(--m);margin-top:7px}
+
+/* ============================ match module ============================= */
+/* Dashed, because it is the one block on the page that is a question rather than a fact. Everything
+   else here is what the shops said; this is us admitting we could not read them. Same colour and
+   weight as .csym, the Unmatched bucket symbol, so the two read as one piece of language. */
+.match{margin-top:16px;border:1px dashed #C7CDDA;border-radius:20px;padding:14px;background:#FFFFFF}
+.mtitle{font-size:14px;font-weight:800;letter-spacing:-.025em;color:var(--h);line-height:1.2}
+.mbody{font-size:10.5px;line-height:1.5;color:var(--m);margin-top:5px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchips:empty{display:none}
+.mchip{display:inline-flex;align-items:center;gap:6px;background:var(--act);color:var(--actT);
+  font-size:10.5px;font-weight:700;padding:7px 11px;border-radius:999px;line-height:1}
+.msearch{width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #E2E6EF;
+  background:var(--pc);font:inherit;font-size:12px;font-weight:600;color:var(--h);
+  -webkit-appearance:none;appearance:none}
+.msearch::placeholder{color:var(--m);font-weight:600}
+/* Not a scrolling box. It sits inside the page's own scroll and a nested one is a trap on touch;
+   the list is capped and search is how the rest is reached. */
+.mopts{display:flex;flex-direction:column;margin-top:6px}
+.mopt{display:flex;align-items:center;gap:10px;text-align:left;min-height:46px;padding:9px 2px;
+  border-bottom:1px solid #F1F3F8}
+.mopt:last-child{border-bottom:none}
+.moname{flex:1;min-width:0;font-size:12.5px;font-weight:700;letter-spacing:-.02em;color:var(--h);line-height:1.2}
+/* Latin name leads, the shop's own script follows: a reader who cannot read カタカナ still has a
+   handle, and a reader holding the box still has the characters to match against. */
+.moja{font-weight:600;color:var(--m);margin-left:6px;font-size:10.5px}
+.mometa{flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--m)}
+.motick{flex:0 0 22px;text-align:center;font-size:14px;font-weight:800;color:var(--m);line-height:1}
+.mopt.on .motick{color:var(--ok)}
+.mnone{font-size:11px;font-weight:600;color:var(--m);padding:14px 2px}
+.merr{font-size:10.5px;font-weight:700;color:var(--badge);line-height:1.4}
+.merr:empty{display:none}
+.msave{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:14px;
+  background:var(--act);color:var(--actT);font-size:12.5px;font-weight:800;letter-spacing:-.015em}
+/* Disabled rather than hidden: the button is what tells you an answer is wanted at all. */
+.msave:disabled{background:var(--pc);color:var(--m);cursor:default}
+
+.mrow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid #F1F3F8}
+.mrow:last-child{border-bottom:none}
+.ml{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--m);flex:0 0 auto}
+.mv{font-size:12.5px;font-weight:700;letter-spacing:-.015em;color:var(--h);text-align:right;min-width:0}
+
+/* =========================== empty state =========================== */
+.empty{padding:48px 8px;text-align:center;color:var(--m);font-size:12.5px;line-height:1.6}

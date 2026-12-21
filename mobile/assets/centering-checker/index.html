@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card centering checker</title>
+<meta name="claude:search" content="A simple trading card centering checker. Add a photo of a card's front and back; it straightens the card and draws a line on each cut edge and each printed border, shows every border in millimetres and the left/right and top/bottom ratios, and gives the centering grade for PSA, BGS, SGC, CGC, TAG, ACE and Edge. Similar to a grading centering tool or border ruler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#101113);--card:light-dark(#fff,#1a1b1e);--ink:light-dark(#121315,#f1f0ec);--mut:light-dark(#6b6f76,#9a9ea5);--ln:light-dark(#e6e4df,#2a2c30);--soft:light-dark(#f0efeb,#232428);--acc:#e8352b;--ok:#16a35a;--okb:light-dark(#e2f5ea,#153222);--mid:#d98a00;--midb:light-dark(#fbf1dc,#33280f);--low:#d6453a;--lowb:light-dark(#fbe6e4,#36191a);--out:#0fb8d0;--inn:#ff2d8a;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--soft);cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+.mut{color:var(--mut)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:20px 14px;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em}
+header h1 span{color:var(--acc)}
+.add{display:flex;gap:8px;padding-bottom:14px}
+.add button{flex:1 1 auto;padding:0 10px;font-size:15px;white-space:nowrap}
+.drw{position:fixed;inset:0;z-index:40}.drw[hidden]{display:none}
+.bd{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--ln);margin:0 auto 12px}
+.sheet h3{font-size:20px;margin-bottom:4px}.sheet p{margin:0 0 12px;font-size:14px}
+.sheet form{display:flex;gap:8px}
+.sheet input{flex:1;min-height:50px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;background:var(--bg)}
+.sheet .pri{background:var(--ink);color:var(--bg);min-height:50px}
+.dmsg{margin:10px 0 0!important;color:var(--low)}.dmsg:empty{display:none}
+.dx{width:100%;margin-top:10px;background:none;color:var(--mut)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.add input{flex:1;min-height:48px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;background:var(--card)}
+.add .pri{background:var(--ink);color:var(--bg)}
+.add .up{min-height:48px;background:var(--acc);color:#fff}
+.add .cam{min-height:48px;background:var(--card);border:1px solid var(--ln)}
+#msg{font-size:14px;margin:-6px 0 10px}#msg.err{color:var(--low)}
+#thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+#thumbs figure{margin:0;flex:none;width:84px;text-align:center}
+#thumbs img{width:84px;height:110px;object-fit:cover;border-radius:10px;display:block}
+#thumbs button{min-height:30px;padding:0 8px;font-size:12px;margin-top:4px;border-radius:8px}
+</style>
+<header><div class="wrap">
+  <h1>Centering<span>.</span></h1>
+  <span class="mut" style="font-size:14px">Paste or drop a photo anywhere</span>
+</div>
+<div class="wrap">
+  <div class="add">
+    <button class="up" id="fileb">Upload front</button><button id="camb" class="cam">Scan card</button><button id="lnkb" class="cam">Import link</button><input id="file" type="file" accept="image/*" hidden><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  </div>
+  <div id="msg" class="mut"></div>
+  <div id="drw" class="drw" hidden><div class="bd" id="dbd"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dtl"><span class="grab"></span>
+      <h3 id="dtl">Import from a listing</h3><p class="mut">Paste an eBay or Vinted link. The first two photos are loaded as front and back.</p>
+      <form id="lf"><input id="lu" type="url" inputmode="url" placeholder="https://www.ebay.com/itm/…" aria-label="Listing link" autocomplete="off"><button class="pri">Import</button></form>
+      <p id="dmsg" class="dmsg"></p><button type="button" id="dx" class="dx">Cancel</button></div></div>
+  <div id="thumbs"></div>
+</div></header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:20px}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){main .wrap{padding-inline:6px;gap:14px}.cardbox{padding:6px!important;border-radius:16px}#stage{padding:2px!important;border-radius:12px 12px 0 0}}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:38px;border-radius:9px;background:transparent;padding:0 18px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cardbox{padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.key{display:flex;gap:12px;font-size:13px;color:var(--mut);font-weight:600}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#stage{position:relative;display:flex;justify-content:center;background:light-dark(#e9e8e3,#0b0b0c);border-radius:14px 14px 0 0;padding:6px;min-height:320px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cv{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:10px}
+#stage.over{outline:3px dashed var(--acc);outline-offset:-4px}
+#empty{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);text-align:center;padding:20px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+#stage .big{min-height:56px;padding:0 26px;font-size:17px;border-radius:14px;background:var(--acc);color:#fff}
+#empty a{color:inherit}
+.next{display:none;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.next p{margin:0;font-weight:700;font-size:15px;line-height:1.3}
+.next button{background:var(--acc);color:#fff;flex:none}
+.basis{font-size:12px;font-weight:700;color:var(--mid);background:var(--midb);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.seg button .ok{color:var(--ok);margin-left:4px}
+.chip{display:flex;flex-direction:column;align-items:center;padding:8px 4px;min-height:58px;border-radius:12px;background:var(--soft);font-variant-numeric:tabular-nums}
+.chip small{font-size:12px;color:var(--mut);font-weight:600}
+.chip b{font-size:17px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.dock{background:light-dark(#e9e8e3,#0b0b0c);border-radius:0 0 14px 14px;padding:0 6px 6px}
+.dk{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dk[hidden]{display:none}
+.dk .ic{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;background:none;font-size:12px;font-weight:700;color:var(--mut);border-radius:9px}
+.dk .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk .ic:hover,.dk .ic:active{background:var(--soft);color:var(--ink)}
+.nud{align-items:center}
+.nb{width:56px;min-height:52px;padding:0;font-size:26px;font-weight:600;border-radius:10px;background:var(--soft);flex:none}
+.nb:active{background:var(--ink);color:var(--bg)}
+.nl{flex:1;text-align:center;font-size:14px;color:var(--mut);line-height:1.25;padding:0 4px}
+.nl b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.dk .ok{min-height:52px;background:var(--ink);color:var(--bg);border-radius:10px;flex:none;padding:0 14px}
+.hint{margin:8px 2px 0;font-size:13px;color:var(--mut);text-align:center}
+.fine{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;flex-wrap:wrap}
+.fine .lab{flex:1;font-size:14px;color:var(--mut)}
+.fine .lab b{color:var(--ink)}
+.fine button{width:44px;padding:0;font-size:20px}
+.tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tools button{background:none;color:var(--mut);font-size:14px;padding:0 10px;min-height:40px;font-weight:600}
+.tools button:hover{color:var(--ink)}
+.tools button[aria-pressed=true]{color:var(--acc)}
+</style>
+<main><div class="wrap">
+<section class="box cardbox" aria-label="Card">
+  <div class="top">
+    <div class="seg" role="group" aria-label="Side"><button id="tf" aria-pressed="true">Front</button><button id="tb" aria-pressed="false">Back</button></div>
+    <div class="key"><span><i style="background:var(--out)"></i>Card edge</span><span><i style="background:var(--inn)"></i>Border</span></div>
+  </div>
+  <div id="stage"><canvas id="cv" tabindex="0" aria-label="Card with edge and border lines. Drag the tabs to adjust."></canvas><div id="empty"><div><button class="up big" id="eup">Upload front photo</button><p class="mut" style="margin:10px 0 0;font-size:14px">or paste / drop it here · <a href="#" id="samp">try a sample card</a></p></div></div></div>
+  <div class="dock" id="dock" role="toolbar" aria-label="Card controls">
+    <div class="dk" id="dkTools">
+      <button id="mc" class="ic"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Corners</span></button>
+      <button id="rot" class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span>Rotate</span></button>
+      <button id="whole" class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/></svg><span>Is a scan</span></button>
+      <button id="redo" class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg><span>Re-detect</span></button>
+    </div>
+    <div class="dk nud" id="dkNudge" hidden>
+      <button id="nm" class="nb" aria-label="Move line outward">−</button>
+      <div class="nl" id="flab"></div>
+      <button id="np" class="nb" aria-label="Move line inward">+</button>
+      <button id="ndone" class="ok">Done</button>
+    </div>
+    <div class="dk nud" id="dkCorners" hidden>
+      <div class="nl">Drag the 4 corners onto the card's edges</div>
+      <button id="cdone" class="ok">Done</button>
+    </div>
+  </div>
+  <p class="hint" id="hint">Drag a tab to move a line. Tap a measurement to zoom in.</p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.res{display:grid;gap:16px}
+.ratios{padding:18px}
+.ratios h2,.grades h2{font-size:15px;color:var(--mut);font-weight:700;margin-bottom:12px}
+.rg{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:center}
+.rg .h{font-size:13px;color:var(--mut);font-weight:700}
+.rg .s{font-weight:700;font-size:15px}
+.rv b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.rv small{font-size:12px;color:var(--mut);margin-left:4px}
+.sb{height:6px;border-radius:3px;background:var(--soft);margin-top:7px;position:relative;overflow:hidden}
+.sb i{position:absolute;top:0;bottom:0;left:0;background:var(--ink);border-radius:3px}
+.sb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--card)}
+.report{padding:18px}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--mut)}
+#verdict{font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;margin:4px 0 6px}
+#vsub{margin:0;font-size:15px}
+.conf{flex:none;font-size:12px;font-weight:800;border-radius:99px;padding:5px 10px;background:var(--soft)}
+.conf.h{background:var(--okb);color:var(--ok)}.conf.m{background:var(--midb);color:var(--mid)}.conf.l{background:var(--lowb);color:var(--low)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pair figure{position:relative;margin:0;cursor:pointer;border-radius:14px;padding:8px;background:var(--soft);border:2px solid transparent}
+.pair figure.on{border-color:var(--ink)}
+.fup{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:none;color:var(--acc);white-space:nowrap;text-decoration:underline;text-underline-offset:3px;font-weight:800;padding:0 8px}
+.fup[hidden]{display:none}
+.pair canvas{display:block;width:100%;aspect-ratio:69/94;border-radius:8px}
+.pair figcaption{display:flex;flex-direction:column;align-items:center;padding-top:8px;font-variant-numeric:tabular-nums}
+.pair figcaption b{font-size:13px;color:var(--mut)}
+.pair figcaption span{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.mine{padding:18px}
+.mine h2{font-size:15px;color:var(--mut);font-weight:700;margin-bottom:10px}
+.save{display:flex;gap:8px}.save input{flex:1;min-height:44px;border:1px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--card)}
+.save button{background:var(--soft)}.save .tg{background:var(--acc);color:#fff}
+.cand{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--okb)}
+.cand[hidden]{display:none}.cand.m{background:var(--soft)}
+.cand div{flex:1;line-height:1.3}.cand b{display:block;color:var(--ok);font-size:15px}.cand.m b{color:var(--ink)}.cand span{font-size:13px;color:var(--mut)}
+.cand button{background:var(--ok);color:#fff;flex:none}.cand.m button{background:var(--ink);color:var(--bg)}.cand button:disabled{opacity:1;background:transparent;color:var(--ok);border:2px solid var(--ok)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.flt button{min-height:36px;padding:0 12px;font-size:13px;border-radius:99px}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.st.toGrade{background:var(--okb);color:var(--ok)}.st.sent{background:var(--midb);color:var(--mid)}.st.graded{background:var(--ink);color:var(--bg)}.st.saved{background:var(--soft);color:var(--mut)}
+.mc .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.mc img{width:44px;height:60px;object-fit:cover;border-radius:6px;flex:none}
+.mc>div:not(.pill){flex:1;font-size:13px;color:var(--mut)}.mc>div:not(.pill) b{display:block;font-size:15px;color:var(--ink)}
+.basis:empty{display:none}
+.mc .pill{min-width:64px;padding:4px 8px}.mc .pill b{font-size:18px}
+.mc .x{background:none;color:var(--mut);width:36px;padding:0;font-size:20px}
+.grades{padding:18px 18px 8px}
+.gr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.gr:first-of-type{border-top:0}
+.gr .nm{width:56px;font-weight:800;font-size:17px}
+.gr .dt{flex:1;font-size:13px;color:var(--mut);line-height:1.35}
+.gr .dt b{color:var(--ink);font-weight:700}
+.gr .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--mid);background:var(--midb);border-radius:6px;padding:1px 6px;margin-top:3px}
+.pill{flex:none;min-width:92px;text-align:center;border-radius:12px;padding:6px 10px;background:var(--soft)}
+.pill b{display:block;font-size:24px;font-weight:800;line-height:1.05}
+.pill small{font-size:11px;font-weight:700;opacity:.8;white-space:nowrap}
+.pill.t{background:var(--okb);color:var(--ok)}.pill.m{background:var(--midb);color:var(--mid)}.pill.l{background:var(--lowb);color:var(--low)}
+.more{padding:4px 18px}
+.more summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
+.opts{display:flex;flex-wrap:wrap;gap:10px 14px;padding-bottom:14px;font-size:14px}
+.opts label{display:flex;flex-direction:column;gap:3px;color:var(--mut);font-weight:600}
+.opts select,.opts input{min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--card);padding:0 10px}
+.std{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding-bottom:14px}
+.std table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.std th,.std td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--ln)}.std th{color:var(--mut)}
+.std h3{font-size:16px;margin:4px 0}
+.note{font-size:13px;color:var(--mut);margin:0 0 12px}
+</style>
+<section class="res" aria-label="Results">
+  <div class="box report">
+    <div class="idc" id="idc">
+      <div class="idh"><span class="eyebrow">Card details</span><span class="idst" id="idst"></span></div>
+      <div class="idb"><canvas id="idimg" aria-hidden="true"></canvas><div class="idv"><h3 id="idname">Scan or upload the front</h3><dl id="iddl"></dl><p id="idmsg" class="mut"></p>
+      <a href="#" id="idfix" class="fix">Not correct? Fix it</a></div></div>
+      <form id="idform" class="idform" hidden>
+        <label class="w2">Card name<input name="name" required placeholder="e.g. Charizard" autocomplete="off"></label>
+        <label>Set<input name="set" placeholder="e.g. Base Set" autocomplete="off"></label>
+        <label>Number<input name="number" placeholder="e.g. 4/102" autocomplete="off"></label>
+        <label>Variant<input name="variant" placeholder="Holo, 1st Edition…" autocomplete="off"></label>
+        <label>Year<input name="year" inputmode="numeric" placeholder="1999" autocomplete="off"></label>
+        <label class="w2">Stamp<input name="stamp" list="stamplist" placeholder="None, or e.g. Pokémon Center" autocomplete="off"></label>
+        <datalist id="stamplist"><option value="Pokémon Center"><option value="Prerelease"><option value="Staff"><option value="1st Edition"><option value="Winner"><option value="Pokémon League"></datalist>
+        <div class="w2 fb"><button type="submit" class="sv">Save details</button><button type="button" id="idcancel">Cancel</button></div>
+      </form>
+    </div>
+    <div class="rh"><div><span class="eyebrow">Centering report</span><h2 id="verdict">Add the front of your card</h2><p id="vsub" class="mut"></p></div><span class="conf" id="conf"></span></div>
+    <div class="cand" id="cand" hidden><div><b id="candt"></b><span id="candp"></span></div><button id="tgAdd">Add to To Grade</button></div>
+    <div class="pair"><figure id="pf"><canvas></canvas><button class="fup" id="fupf" hidden>Upload front</button><figcaption><b>Front</b><span></span></figcaption></figure><figure id="pb"><canvas></canvas><button class="fup" id="fupb" hidden>Upload back</button><figcaption><b>Back</b><span></span></figcaption></figure></div>
+  </div>
+  <div class="box grades">
+    <h2>Centering grade by service<span class="basis" id="basis"></span></h2>
+    <div id="gl"></div>
+  </div>
+  <div class="box mine" id="mine"><h2>My cards</h2>
+    <form class="save" id="savef"><input id="cname" placeholder="Card name" aria-label="Card name"><button type="button" id="tgAdd2" class="tg">To Grade</button><button type="submit" class="sc">Save</button></form>
+    <div class="flt" id="flt" role="group" aria-label="Show"></div>
+    <div id="mlist"></div>
+  </div>
+  <details class="box more"><summary>Settings and link import</summary>
+    <div class="opts">
+      <label>Card size<select id="osz"><option value="std">Standard 63 × 88</option><option value="small">Small 59 × 86</option></select></label>
+      <label>Card type<select id="oct"><option value="tcg">TCG</option><option value="sports">Sports</option></select></label>
+      <label>Measure<select id="omt"><option value="avg">Along whole side</option><option value="worst">Strict: worst point</option></select></label>
+      <label style="flex:1 1 260px">Link import proxy<input id="px" placeholder="https://your-proxy.workers.dev"></label>
+    </div>
+    <p class="note">Link import needs a small proxy you host yourself (worker.js in the download). Without it, save the listing photo and upload or paste it.</p>
+  </details>
+  <details class="box more"><summary>Grading standards</summary>
+    <p class="note">The wider border's share of two opposite borders. Front and back are judged separately; the worse direction counts.</p>
+    <div class="std" id="std"></div>
+  </details>
+</section>
+</div></main>
+
+<style>
+.idc{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--ln)}
+.idh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.idst:empty{display:none}
+.idst{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--soft);color:var(--mut)}
+.idst.h{background:var(--okb);color:var(--ok)}.idst.m{background:var(--midb);color:var(--mid)}.idst.l{background:var(--lowb);color:var(--low)}
+.idb{display:flex;gap:14px;align-items:flex-start}
+#idimg{flex:none;width:72px;aspect-ratio:63/88;border-radius:6px;background:var(--soft)}
+.idv{flex:1}
+#idname{font-size:22px;letter-spacing:-.01em;margin:0 0 6px}
+#idname.load{color:var(--mut)}
+#iddl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+#iddl dt{color:var(--mut);font-weight:600}#iddl dd{margin:0;font-weight:700}
+#iddl dd.stamp{color:var(--acc)}
+#idmsg{margin:4px 0 0;font-size:13px}#idmsg:empty{display:none}
+.fix{display:inline-block;margin-top:8px;font-size:13px;color:var(--mut);font-weight:600}
+.fix[hidden]{display:none}
+.idform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:12px}
+.idform[hidden]{display:none}
+.idform label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);font-weight:600}
+.idform input{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--card)}
+.idform .w2{grid-column:1/-1}.idform .fb{display:flex;gap:8px}
+.idform .sv{background:var(--ink);color:var(--bg)}
+@keyframes pulse{50%{opacity:.45}}#idname.load{animation:pulse 1.2s ease-in-out infinite}
+.idt{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.idt b{font-size:18px}.idt span{font-size:13px}
+
+#scan{position:fixed;inset:0;z-index:50;background:#000;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scan[hidden]{display:none}
+#vid,#sov{position:absolute;inset:0;width:100%;height:100%}
+#vid{object-fit:cover}
+.stop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
+.stop button{width:44px;padding:0;font-size:26px;background:rgba(255,255,255,.16);color:#fff;border-radius:50%}
+#sside{font-weight:800;font-size:17px;background:rgba(0,0,0,.45);padding:6px 14px;border-radius:99px}
+.sbot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 16px max(22px,env(safe-area-inset-bottom))}
+#smsg{margin:0;font-weight:700;font-size:17px;text-align:center;background:rgba(0,0,0,.5);padding:8px 16px;border-radius:12px}
+.prog{width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}.prog i{display:block;height:100%;width:0;background:#22c55e;transition:width .1s}
+#shot{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);background-clip:padding-box;padding:0}
+#sflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.mc .rg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mc .rg select,.mc .rg input{min-height:36px;border:1px solid var(--ln);border-radius:8px;background:var(--card);padding:0 8px;font-size:14px;width:auto}
+.mc .rg button,.lnk{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.mc .real{color:var(--ok);font-weight:700}
+.mc .rg[hidden]{display:none}
+.mfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--ln);margin-top:4px;font-size:13px}
+</style>
+<div id="scan" hidden role="dialog" aria-label="Card scanner"><video id="vid" playsinline muted autoplay></video><canvas id="sov"></canvas><div id="sflash"></div>
+  <div class="stop"><button id="sx" aria-label="Close scanner">×</button><span id="sside">Front</span></div>
+  <div class="sbot"><p id="smsg">Starting camera…</p><div class="prog"><i id="sprog"></i></div><button id="shot" aria-label="Capture now"></button></div></div>
+<script src="centering-core.js"></script>
+<script>
+{
+const CC=window.CenteringCore,$=s=>document.querySelector(s),SIDES=CC.SIDES,NM={L:'Left',R:'Right',T:'Top',B:'Bottom'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('cc.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cc.'+k,JSON.stringify(v))}catch(e){}}};
+const cfg={size:store.get('size','std'),method:store.get('m2','avg'),ctype:store.get('ctype','tcg'),proxy:store.get('proxy','')};
+const S={f:{},b:{}};let cur='f',sel=null,zoom=null,corners=false,drag=null;
+const cv=$('#cv'),cx=cv.getContext('2d'),vert=s=>s==='L'||s==='R';
+let view={ox:0,oy:0,w:1,h:1},target=null,anim=0;
+
+// ---------- load ----------
+function toData(el){const w0=el.naturalWidth||el.width,h0=el.naturalHeight||el.height,s=Math.min(1,2400/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*s);c.height=Math.round(h0*s);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(el,0,0,c.width,c.height);return{c,D:x.getImageData(0,0,c.width,c.height)}}
+// no card edges found in a photo that isn't a scan: start from a card-shaped guess and let the user drop the 4 corners on the card; the picture is then flattened from those corners
+function guessCorners(side){const sd=S[side];if(!sd.r||!sd.r.tight||side!==cur)return;const W=sd.D.width,H=sd.D.height,a=Math.min(W,H)/Math.max(W,H);const hint=sd.r.hint;if(!hint&&Math.abs(a-63/88)<.03)return;
+  const ca=W<H?63/88:88/63;let h=H*.8,w=h*ca;if(w>W*.8){w=W*.8;h=w/ca}const x0=(W-w)/2,y0=(H-h)/2;
+  analyse(side,{corners:hint||[{x:x0,y:y0},{x:x0+w,y:y0},{x:x0+w,y:y0+h},{x:x0,y:y0+h}]});setCorners(true);say(hint?'Not sure where the card\'s edges are. Check the 4 corners: drag any that are off onto the card\'s corners, and it will be flattened from there.':'Couldn\'t find the card\'s edges in this photo. Drag the 4 corners onto the card\'s corners and it will be flattened from there.')}
+function setResult(side,r){const sd=S[side];sd.r=r;const im=new ImageData(new Uint8ClampedArray(r.rect.data),r.rect.width,r.rect.height);sd.rc=document.createElement('canvas');sd.rc.width=im.width;sd.rc.height=im.height;sd.rc.getContext('2d').putImageData(im,0,0)}
+function analyse(side,opts={}){const sd=S[side];setResult(side,CC.analyze(sd.D,{size:cfg.size,live:sd.live,...opts}));if(sd.r.slab)say(`Graded slab found on the ${side==='f'?'front':'back'}: measuring the card inside the plastic.`)}
+function setSource(side,el,sample,o={}){if(side==='f'){S.ident=null;savedId=null;$('#idform')&&($('#idform').hidden=true)}const{c,D}=toData(el);Object.assign(S[side],{src:c,D,sample:!!sample,live:!!o.live});analyse(side);setTimeout(()=>aiBorders(side),0);if(side==='f'){if(idAvail())idWait=true;setTimeout(()=>autoId(),0)}}
+function loadBlob(blob,side){if(!blob)return;const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{setSource(side,im,false);URL.revokeObjectURL(u);zoom=null;sel=null;corners=false;if(side!==cur)setSide(side);else render(true);guessCorners(side)};im.onerror=()=>say('That file could not be read as an image.',1);im.src=u}
+function say(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+const copy=async t=>{try{await navigator.clipboard.writeText(t);say('Copied to the clipboard.')}catch(e){say('Copy was blocked by the browser.',1)}};
+
+// ---------- view (full card, or zoomed on one border) ----------
+function fullView(r){return{ox:0,oy:0,w:r.rect.width,h:r.rect.height}}
+function zoomView(r,s){const L=r.lines[s],TW=r.rect.width,TH=r.rect.height,a=TW/TH,mid=(L.o+L.i)/2;
+  if(vert(s)){const w=Math.max(Math.abs(L.i-L.o)+7*r.ppm,11*r.ppm),h=w/a;return{ox:mid-w/2,oy:r.pad+r.H/2-h/2,w,h}}
+  const h=Math.max(Math.abs(L.i-L.o)+7*r.ppm,11*r.ppm)*1.0,w=h*a;return{ox:r.pad+r.W/2-w/2,oy:mid-h/2,w,h}}
+function goView(v,instant){target=v;if(instant){view={...v};return}const from={...view},t0=performance.now();cancelAnimationFrame(anim);
+  const step=t=>{const p=Math.min(1,(t-t0)/220),e=1-(1-p)**3;for(const k of['ox','oy','w','h'])view[k]=from[k]+(v[k]-from[k])*e;draw();if(p<1)anim=requestAnimationFrame(step)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){view={...v};draw()}else anim=requestAnimationFrame(step)}
+
+// ---------- draw ----------
+let L={};
+function layout(){
+  const sd=S[cur],img=corners?sd.src:sd.rc;$('#empty').style.display=img?'none':'grid';cv.style.display=img?'block':'none';if(!img)return false;
+  const box=$('#stage').clientWidth-(innerWidth<700?4:12),maxH=Math.max(300,innerHeight*(innerWidth<700?.74:.8)),a=corners?img.width/img.height:sd.rc.width/sd.rc.height;
+  let w=box,h=w/a;if(h>maxH){h=maxH;w=h*a}const dpr=devicePixelRatio||1;w=Math.round(w);h=Math.round(h);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  L={dpr,cw:w,ch:h,img};return true;
+}
+function tabPos(r,s,w){ // grab tab: outer tab sits outside the line, inner tab inside, so they never overlap
+  const k=L.cw/view.w,p=(r.lines[s][w]-(vert(s)?view.ox:view.oy))*k,mid=vert(s)?(Math.max(view.oy,Math.min(view.oy+view.h,r.pad+r.H/2))-view.oy)*k:(Math.max(view.ox,Math.min(view.ox+view.w,r.pad+r.W/2))-view.ox)*k;
+  const dir=(w==='o'?-1:1)*(s==='L'||s==='T'?1:-1),off=dir*17,along=mid+(w==='o'?34:-34);
+  return vert(s)?{x:p+off,y:along,lx:p}:{x:along,y:p+off,ly:p};
+}
+function draw(){
+  if(!layout())return;const sd=S[cur],{dpr,img}=L;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.imageSmoothingQuality='high';
+  if(corners){cx.drawImage(img,view.ox,view.oy,view.w,view.h,0,0,cv.width,cv.height);const k=cv.width/view.w,C=(drag&&drag.C||sd.r.corners).map(q=>({x:(q.x+.5-view.ox)*k,y:(q.y+.5-view.oy)*k}));
+    cx.strokeStyle='#0fb8d0';cx.lineWidth=2*dpr;cx.beginPath();C.forEach((q,i)=>i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y));cx.closePath();cx.stroke();
+    if(drag&&drag.C&&drag.pc){const q=C[drag.i];cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1.5*dpr;cx.setLineDash([4*dpr,4*dpr]);cx.beginPath();cx.moveTo(drag.pc.x*dpr,drag.pc.y*dpr);cx.lineTo(q.x,q.y);cx.stroke();cx.setLineDash([]);
+      cx.fillStyle='rgba(15,184,208,.35)';cx.beginPath();cx.arc(drag.pc.x*dpr,drag.pc.y*dpr,22*dpr,0,7);cx.fill()}
+    C.forEach((q,i)=>{const on=drag&&drag.C&&drag.i===i,r=(on?16:12)*dpr;
+      for(const[w,c]of[[4,'rgba(0,0,0,.55)'],[2,on?'#ff2d8a':'#16d6f0']]){cx.strokeStyle=c;cx.lineWidth=w*dpr;cx.beginPath();cx.arc(q.x,q.y,r,0,7);cx.moveTo(q.x-r-6*dpr,q.y);cx.lineTo(q.x-4*dpr,q.y);cx.moveTo(q.x+4*dpr,q.y);cx.lineTo(q.x+r+6*dpr,q.y);cx.moveTo(q.x,q.y-r-6*dpr);cx.lineTo(q.x,q.y-4*dpr);cx.moveTo(q.x,q.y+4*dpr);cx.lineTo(q.x,q.y+r+6*dpr);cx.stroke()}})
+    return}
+  const r=sd.r,k=cv.width/view.w,X=v=>(v-view.ox)*k,Y=v=>(v-view.oy)*k,m=CC.measure(r,cfg.method);
+  cx.drawImage(img,view.ox,view.oy,view.w,view.h,0,0,cv.width,cv.height);
+  const sides=drag&&drag.s?[drag.s]:zoom?[zoom]:SIDES;
+  for(const s of sides){const{o,i}=r.lines[s],on=x=>sel&&sel.s===s&&sel.w===x;
+    // border band
+    cx.fillStyle='rgba(255,45,138,.10)';if(vert(s))cx.fillRect(X(Math.min(o,i)),0,Math.abs(i-o)*k,cv.height);else cx.fillRect(0,Y(Math.min(o,i)),cv.width,Math.abs(i-o)*k);
+    for(const w of['o','i']){const p=r.lines[s][w],path=()=>{cx.beginPath();if(vert(s)){cx.moveTo(X(p),0);cx.lineTo(X(p),cv.height)}else{cx.moveTo(0,Y(p));cx.lineTo(cv.width,Y(p))}};path();cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=(on(w)?5:4)*dpr;cx.stroke();path();cx.strokeStyle=w==='o'?'#16d6f0':'#ff2d8a';cx.lineWidth=(on(w)?3:2)*dpr;cx.stroke()}
+    if(zoom){const a=vert(s)?cv.height*.4:cv.width*.4,p1=vert(s)?X(o):Y(o),p2=vert(s)?X(i):Y(i),hd=8*dpr;cx.strokeStyle='#fff';cx.fillStyle='#fff';cx.lineWidth=2*dpr;cx.beginPath();vert(s)?(cx.moveTo(p1,a),cx.lineTo(p2,a)):(cx.moveTo(a,p1),cx.lineTo(a,p2));cx.stroke();
+      for(const[q,d]of[[p1,Math.sign(p1-p2)],[p2,Math.sign(p2-p1)]]){cx.beginPath();if(vert(s)){cx.moveTo(q,a);cx.lineTo(q-d*hd,a-hd*.6);cx.lineTo(q-d*hd,a+hd*.6)}else{cx.moveTo(a,q);cx.lineTo(a-hd*.6,q-d*hd);cx.lineTo(a+hd*.6,q-d*hd)}cx.closePath();cx.fill()}}
+    // tabs
+    for(const w of['o','i']){const t=tabPos(r,s,w),c=w==='o'?'#0fb8d0':'#ff2d8a',W=(vert(s)?22:40)*dpr,H=(vert(s)?40:22)*dpr,x=t.x*dpr-W/2,y=t.y*dpr-H/2;
+      cx.fillStyle=c;cx.beginPath();cx.roundRect(x,y,W,H,8*dpr);cx.fill();if(on(w)){cx.strokeStyle='#fff';cx.lineWidth=2.5*dpr;cx.stroke()}
+      cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=1.5*dpr;cx.beginPath();for(const d of[-4,0,4]){if(vert(s)){cx.moveTo(t.x*dpr-5*dpr,t.y*dpr+d*dpr);cx.lineTo(t.x*dpr+5*dpr,t.y*dpr+d*dpr)}else{cx.moveTo(t.x*dpr+d*dpr,t.y*dpr-5*dpr);cx.lineTo(t.x*dpr+d*dpr,t.y*dpr+5*dpr)}}cx.stroke()}
+    // measurement label
+    const txt=m.mm[s].toFixed(2)+' mm',fs=(zoom?18:13)*dpr;cx.font=`800 ${fs}px Manrope,sans-serif`;const tw=cx.measureText(txt).width+16*dpr,th=fs+12*dpr;
+    let lx,ly;const inner=r.lines[s].i;
+    if(zoom){const o2=r.lines[s].o;if(vert(s)){lx=(X(o2)+X(inner))/2-tw/2;ly=cv.height*.4-th-10*dpr}else{lx=cv.width*.4+14*dpr;ly=(Y(o2)+Y(inner))/2-th/2}}
+    else if(vert(s)){lx=s==='L'?X(inner)+36*dpr:X(inner)-36*dpr-tw;ly=Y(r.pad+r.H*.32)-th/2}else{lx=X(r.pad+r.W*.5)-tw/2;ly=s==='T'?Y(inner)+26*dpr:Y(inner)-26*dpr-th}
+    lx=Math.max(4*dpr,Math.min(cv.width-tw-4*dpr,lx));cx.fillStyle='rgba(18,19,21,.86)';cx.beginPath();cx.roundRect(lx,ly,tw,th,th/2);cx.fill();cx.fillStyle='#fff';cx.fillText(txt,lx+8*dpr,ly+th/2+fs*.36);
+  }
+}
+
+// ---------- dragging: tabs first, a line only when it is unambiguous; movement is relative ----------
+function cornerView(p,q){const D=drag;return{ox:q.x+.5-(p.x+D.off.x)*D.kz,oy:q.y+.5-(p.y+D.off.y)*D.kz,w:D.w2,h:D.h2}}
+function dragView(p,pos){const D=drag,kz=D.kz;return vert(D.s)?{ox:pos-(p.x+D.offCss)*kz,oy:D.along-p.y*kz,w:D.w2,h:D.h2}:{ox:D.along-p.x*kz,oy:pos-(p.y+D.offCss)*kz,w:D.w2,h:D.h2}}
+function pt(e){const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
+function hit(p){const r=S[cur].r,sides=zoom?[zoom]:SIDES;let best=null,bd=26;
+  for(const s of sides)for(const w of['o','i']){const t=tabPos(r,s,w),d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;best={s,w}}}
+  if(best)return best;const k=L.cw/view.w,ds=[];
+  for(const s of sides)for(const w of['o','i']){const v=(r.lines[s][w]-(vert(s)?view.ox:view.oy))*k;ds.push({s,w,d:Math.abs((vert(s)?p.x:p.y)-v)})}
+  ds.sort((a,b)=>a.d-b.d);return ds[0]&&ds[0].d<12&&(!ds[1]||ds[1].d-ds[0].d>8)?ds[0]:null}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  if(drag||!S[cur].r)return;const p=pt(e);
+  if(corners){const sd=S[cur],kb=view.w/L.cw;let bi=-1,bd=36;sd.r.corners.forEach((q,i)=>{const d=Math.hypot((q.x+.5-view.ox)/kb-p.x,(q.y+.5-view.oy)/kb-p.y);if(d<bd){bd=d;bi=i}});if(bi<0)return;
+    const c0={...sd.r.corners[bi]},f=3,base={...view},kz=kb/f,left=(c0.x+.5-view.ox)/kb<L.cw/2,off={x:left?-26:26,y:p.y>90?-70:70};
+    drag={id:e.pointerId,i:bi,p0:p,C:sd.r.corners.map(q=>({...q})),c0,kb,kz,off,base,w2:base.w/f,h2:base.h/f};drag.pc=p;goView(cornerView(p,c0))}
+  else{const h=hit(p);if(!h){if(sel){sel=null;render()}return}sel=h;
+    // zoom in on the handle while dragging; the zoomed window then travels with the finger, so the handle is always magnified right where it's pulled
+    const kb=view.w/L.cw,v0=S[cur].r.lines[h.s][h.w],ax=view.ox+p.x*kb,ay=view.oy+p.y*kb,f=zoom?1.6:2.4,base={...view},w2=base.w/f,h2=base.h/f,kz=w2/L.cw;
+    const offCss=(v0-(vert(h.s)?ax:ay))/kb,along=vert(h.s)?ay:ax;
+    drag={id:e.pointerId,s:h.s,w:h.w,base,p0:p,v0,kb,kz,w2,h2,offCss,along};goView(dragView(p,v0))}
+  cv.setPointerCapture(e.pointerId);e.preventDefault();render();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const p=pt(e),sd=S[cur];
+  if(corners){ // 1:1 with the finger inside the zoomed view: the corner never runs ahead of the finger and the picture stays still
+    const pp=drag.pc||drag.p0,q0=drag.C[drag.i],q={x:q0.x+(p.x-pp.x)*drag.kz,y:q0.y+(p.y-pp.y)*drag.kz};drag.pc=p;drag.C[drag.i]=q;
+    const b0=target||view,mx=L.cw*.1,my=L.ch*.1,sx=(q.x+.5-b0.ox)/drag.kz,sy=(q.y+.5-b0.oy)/drag.kz,v={...b0};
+    if(sx<mx)v.ox-=(mx-sx)*drag.kz;else if(sx>L.cw-mx)v.ox+=(sx-L.cw+mx)*drag.kz;if(sy<my)v.oy-=(my-sy)*drag.kz;else if(sy>L.ch-my)v.oy+=(sy-L.ch+my)*drag.kz;
+    cancelAnimationFrame(anim);view=v;target=view;draw();return}
+  const d=vert(drag.s)?p.x-drag.p0.x:p.y-drag.p0.y,pos=drag.v0+d*drag.kz;touched[cur].add(drag.s);CC.setLine(sd.r,drag.s,drag.w,pos);cancelAnimationFrame(anim);view=dragView(p,pos);target=view;live();
+});
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const base=drag.base;if(corners){analyse(cur,{corners:drag.C,snap:true,only:drag.i});setTimeout(()=>aiBorders(cur),0)}drag=null;if(base)goView(zoom?zoomView(S[cur].r,zoom):base);render()}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('lostpointercapture',endDrag);
+let raf=0;function live(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();results()})}
+
+// ---------- controls ----------
+function nudge(d){const sd=S[cur];if(!sd.r||!sel)return;touched[cur].add(sel.s);const s=sel.s,inw=s==='L'||s==='T'?1:-1;CC.setLine(sd.r,s,sel.w,sd.r.lines[s][sel.w]+d*inw*.25);render()}
+$('#np').onclick=()=>nudge(1);$('#nm').onclick=()=>nudge(-1);
+cv.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];if(!d||!sel)return;e.preventDefault();CC.setLine(S[cur].r,sel.s,sel.w,S[cur].r.lines[sel.s][sel.w]+d*(e.shiftKey?2:.25));render()});
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||!S[cur].r)return;const s=b.dataset.s;if(corners)setCorners(false);
+  if(zoom===s){zoom=null;sel=null;goView(fullView(S[cur].r))}else{zoom=s;sel={s,w:'i'};goView(zoomView(S[cur].r,s))}render()};
+function setCorners(on){corners=on;zoom=null;sel=null;const sd=S[cur];if(sd.r)goView(on?{ox:0,oy:0,w:sd.src.width,h:sd.src.height}:fullView(sd.r),true);render()}
+$('#mc').onclick=()=>{if(S[cur].r)setCorners(true)};$('#cdone').onclick=()=>setCorners(false);$('#ndone').onclick=()=>{sel=null;render()};
+$('#rot').onclick=()=>{const sd=S[cur];if(!sd.r)return;setResult(cur,CC.rotate(sd.D,sd.r,{size:cfg.size}));reset();aiBorders(cur);if(cur==='f'&&(!S.ident||S.ident.source!=='you'))autoId()};
+$('#whole').onclick=()=>{const sd=S[cur];if(!sd.r)return;setResult(cur,CC.wholeImage(sd.D,{size:cfg.size}));reset();aiBorders(cur);if(cur==='f'&&(!S.ident||S.ident.source!=='you'))autoId()};
+$('#redo').onclick=()=>{if(!S[cur].D)return;analyse(cur);reset();aiBorders(cur)};
+function reset(){zoom=null;sel=null;if(corners)setCorners(false);render(true)}
+function setSide(s){cur=s;$('#tf').setAttribute('aria-pressed',s==='f');$('#tb').setAttribute('aria-pressed',s==='b');zoom=null;sel=null;if(corners)setCorners(false);render(true)}
+$('#tf').onclick=()=>setSide('f');$('#tb').onclick=()=>setSide('b');
+
+// ---------- inputs ----------
+let upTo='f';const want=()=>!S.f.src?'f':!S.b.src?'b':cur;
+function pick(side){upTo=side;$('#file').click()}
+$('#fileb').onclick=()=>pick(want());$('#camb').onclick=()=>{const side=want();if(canLive())startScan(side);else{upTo=side;$('#cam').click()}};$('#cam').onchange=e=>{loadBlob(e.target.files[0],upTo);e.target.value=''};$('#eup').onclick=()=>pick(cur);
+$('#file').onchange=e=>{loadBlob(e.target.files[0],upTo);e.target.value=''};
+$('#samp').onclick=e=>{e.preventDefault();sample()};
+addEventListener('dragover',e=>{e.preventDefault();$('#stage').classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#stage').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('#stage').classList.remove('over');const f=[...(e.dataTransfer?.files||[])].find(f=>/^image\//.test(f.type));if(f)loadBlob(f,S[cur].src?want():cur);else say('Drop an image file. Pictures dragged straight from another site need saving first.',1)});
+addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));if(it){e.preventDefault();loadBlob(it.getAsFile(),S[cur].src?want():cur)}});
+$('#px').value=cfg.proxy;$('#px').onchange=e=>{cfg.proxy=e.target.value.trim().replace(/\/+$/,'');store.set('proxy',cfg.proxy)};
+function drawer(on){$('#drw').hidden=!on;document.body.style.overflow=on?'hidden':'';$('#dmsg').textContent='';if(on)setTimeout(()=>$('#lu').focus(),60);else $('#lnkb').focus()}
+$('#lnkb').onclick=()=>drawer(true);$('#dx').onclick=()=>drawer(false);$('#dbd').onclick=()=>drawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drw').hidden)drawer(false)});
+$('#lf').onsubmit=async e=>{e.preventDefault();const url=$('#lu').value.trim();const dm=t=>{$('#dmsg').textContent=t};if(!url)return dm('Paste a link first.');
+  if(!/^https?:\/\/([a-z0-9-]+\.)*(ebay\.[a-z.]+|vinted\.[a-z.]+|ebay\.to)\//i.test(url))return dm('That doesn\'t look like an eBay or Vinted listing link.');
+  if(!cfg.proxy)return dm('Link import needs your own proxy (Settings at the bottom of the page). For now, save the listing photo and upload it.');
+  drawer(false);
+  say('Fetching listing…');$('#thumbs').innerHTML='';
+  try{const r=await fetch(cfg.proxy+'/listing?url='+encodeURIComponent(url)),j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));if(!j.images||!j.images.length)throw new Error('no photos found');
+    say(`${j.images.length} photo${j.images.length>1?'s':''} from “${j.title||'listing'}”. First two loaded as front and back.`);
+    const blobs=await Promise.all(j.images.slice(0,16).map(u=>fetch(cfg.proxy+'/img?u='+encodeURIComponent(u)).then(r=>r.ok?r.blob():null).catch(()=>null)));
+    blobs.forEach((b,i)=>{if(!b)return;const f=document.createElement('figure'),im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='Photo '+(i+1);const bf=document.createElement('button'),bb=document.createElement('button');bf.textContent='Front';bb.textContent='Back';bf.onclick=()=>loadBlob(b,'f');bb.onclick=()=>loadBlob(b,'b');f.append(im,bf,' ',bb);$('#thumbs').append(f)});
+    const ok=blobs.filter(Boolean);if(ok[0])loadBlob(ok[0],'f');if(ok[1])loadBlob(ok[1],'b');
+  }catch(err){say(`Couldn't import: ${err.message}. Inside Claude the page can't reach other sites; use your hosted copy or upload the photo.`,1)}};
+$('#osz').value=cfg.size;$('#oct').value=cfg.ctype;$('#omt').value=cfg.method;
+$('#osz').onchange=e=>{cfg.size=e.target.value;store.set('size',cfg.size);for(const s of'fb')if(S[s].D)analyse(s);reset()};
+$('#oct').onchange=e=>{cfg.ctype=e.target.value;store.set('ctype',cfg.ctype);results();std()};
+$('#omt').onchange=e=>{cfg.method=e.target.value;store.set('m2',cfg.method);render()};
+
+// ---------- results ----------
+const pr=v=>`${Math.round(v)}/${100-Math.round(v)}`;
+function results(){
+  const mf=S.f.r?CC.measure(S.f.r,cfg.method):null,mb=S.b.r?CC.measure(S.b.r,cfg.method):null,m=cur==='f'?mf:mb;
+  $('#chips').innerHTML=SIDES.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${zoom===s}"><small>${NM[s]}</small><b>${m?m.mm[s].toFixed(2):'—'}</b><small>mm</small></button>`).join('');
+  $('#dkTools').hidden=corners||!!sel;$('#dkNudge').hidden=corners||!sel;$('#dkCorners').hidden=!corners;
+  if(sel&&m)$('#flab').innerHTML=`${NM[sel.s]} ${sel.w==='o'?'card edge':'border'}<b>${m.mm[sel.s].toFixed(2)} mm</b>`;
+  const ab=AIB[cur];$('#hint').textContent=ab&&ab.state==='busy'&&!sel&&!corners?'AI is checking the borders…':ab&&ab.state==='done'&&!sel&&!corners&&!zoom?(ab.moved?`AI corrected ${ab.moved} border${ab.moved>1?'s':''}. Drag a tab to adjust.`:'AI confirmed the borders. Drag a tab to adjust.'):corners?'':sel?'Fine-tune with − / +, or keep dragging.':zoom?'Tap the measurement again to zoom out.':'Drag a tab to move a line. Tap a measurement to zoom in.';
+  thumb('f',mf);thumb('b',mb);
+  const G=CC.grade(mf,mb,{cardType:cfg.ctype});
+  $('#gl').innerHTML=G.map(g=>{const n=g.best?g.best.split(' '):['—'],cls=g.best==null?'':g.top?'t':g.bestIdx>=0&&g.bestIdx<=2?'m':'l';
+    return`<div class="gr"><div class="nm">${g.name}</div><div class="dt">Front <b>${esc(g.front??'add photo')}</b> · Back <b>${esc(g.back??'add photo')}</b>${g.withLeeway?`<br>${esc(g.withLeeway)} possible with leeway`:''}${g.borderlineUp?`<br><span class="tag">Borderline: ${esc(g.borderlineUp)} possible</span>`:g.borderlineDown?`<br><span class="tag">Borderline</span>`:''}</div><div class="pill ${cls}"><b>${esc(n[0])}</b><small>${esc(n.slice(1).join(' ')||' ')}</small></div></div>`}).join('');
+  verdict(G,mf,mb);if(savedId)syncSaved();mine();idUI();
+  const hf=!!S.f.src,hb=!!S.b.src,hc=!!S[cur].src;for(const q of['#chips','#dock','#hint'])$(q).style.display=hc?'':'none';
+  $('#basis').textContent=hf&&hb?'':hf?'front only':hb?'back only':'';
+  $('#fupf').hidden=hf;$('#fupb').hidden=hb;
+  $('#fileb').textContent=!hf?'Upload front':!hb?'Upload back':`Replace ${cur==='f'?'front':'back'}`;
+  $('#eup').textContent=`Upload ${cur==='f'?'front':'back'} photo`;
+  $('#tf').innerHTML='Front'+(hf?'<span class="ok">✓</span>':'');$('#tb').innerHTML='Back'+(hb?'<span class="ok">✓</span>':'');
+  if(!hf&&!hb)$('#gl').innerHTML='<p class="mut" style="margin:4px 0 14px">Upload the front of your card to see the scores.</p>';
+}
+// ---------- report ----------
+function thumb(side,m){const fig=$(side==='f'?'#pf':'#pb'),c=fig.querySelector('canvas'),sd=S[side];fig.classList.toggle('on',cur===side);
+  const dpr=devicePixelRatio||1,w=c.clientWidth||150,h=Math.round(w*94/69);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  fig.querySelector('span').textContent=m?`${pr(m.pl)} · ${pr(m.pt)}`:'Add photo';
+  if(!sd.r){x.fillStyle=getComputedStyle(document.body).getPropertyValue('--ln');x.setLineDash([6*dpr,5*dpr]);x.strokeStyle=x.fillStyle;x.lineWidth=2*dpr;x.beginPath();x.roundRect(14*dpr,14*dpr,c.width-28*dpr,c.height-28*dpr,10*dpr);x.stroke();return}
+  const r=sd.r,mg=3*r.ppm,ox=r.pad-mg,oy=r.pad-mg,vw=r.W+2*mg,vh=r.H+2*mg,k=c.width/vw;x.imageSmoothingQuality='high';x.drawImage(sd.rc,ox,oy,vw,vh,0,0,c.width,c.height);
+  const X=v=>(v-ox)*k,Y=v=>(v-oy)*k,l=r.lines;x.lineWidth=2*dpr;x.strokeStyle='#16d6f0';x.strokeRect(X(l.L.o),Y(l.T.o),X(l.R.o)-X(l.L.o),Y(l.B.o)-Y(l.T.o));x.strokeStyle='#ff2d8a';x.strokeRect(X(l.L.i),Y(l.T.i),X(l.R.i)-X(l.L.i),Y(l.B.i)-Y(l.T.i));
+  x.setLineDash([4*dpr,4*dpr]);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1*dpr;const cxm=(X(l.L.o)+X(l.R.o))/2,cym=(Y(l.T.o)+Y(l.B.o))/2;x.beginPath();x.moveTo(cxm,0);x.lineTo(cxm,c.height);x.moveTo(0,cym);x.lineTo(c.width,cym);x.stroke()}
+function verdict(G,mf,mb){
+  const v=$('#verdict'),sub=$('#vsub'),cf=$('#conf');if(!mf&&!mb){v.textContent='Add the front of your card';sub.textContent='Then the back. Scores appear as soon as one side is measured.';cf.textContent='';cf.className='conf';return}
+  const psa=G.find(g=>g.id==='psa'),tens=G.filter(g=>g.best&&g.best.startsWith('10')).map(g=>g.name),pg=psa.best.split(' ')[0];
+  v.textContent=psa.top?'Gem Mint centering':`PSA ${pg} centering`;
+  const lim=!psa.top&&psa.limitedBy&&mf&&mb?` The ${psa.limitedBy} is what holds it back.`:'';
+  sub.textContent=(psa.top?'Centering is good enough for a 10 at PSA.':tens.length?`A 10 is still possible at ${tens.join(', ')}.`:'No service gives this centering a 10.')+lim+(!mb?' Back not checked yet.':!mf?' Front not checked yet.':'');
+  const ms=[mf,mb].filter(Boolean),u=Math.max(...ms.map(m=>m.u)),wn=ms.some(m=>m.warn.length),lvl=wn||u>2?'l':u>1.2?'m':'h';
+  cf.className='conf '+lvl;cf.textContent={h:'High confidence',m:'Medium confidence',l:'Low confidence'}[lvl];cf.title=`Measurement margin ±${u.toFixed(1)} points${wn?'; check the warnings on the photo':''}`;
+}
+// ---------- my checked cards (kept in this browser) ----------
+function snap(){const sd=S.f.r?S.f:S.b,r=sd.r,c=document.createElement('canvas');c.width=88;c.height=120;c.getContext('2d').drawImage(sd.rc,r.pad,r.pad,r.W,r.H,0,0,88,120);return c.toDataURL('image/jpeg',.7)}
+const SERV=['PSA','BGS','CGC','SGC','TAG','ACE'],STL={toGrade:'To grade',sent:'Sent',graded:'Graded',saved:'Saved'};
+let flt=store.get('flt','toGrade'),savedId=null;
+const stOf=c=>c.actual?'graded':c.status||'saved';
+// is this scan worth grading on centering? (corners, edges and surface still need checking by eye)
+function candidate(){const mf=S.f.r&&CC.measure(S.f.r,cfg.method),mb=S.b.r&&CC.measure(S.b.r,cfg.method);if(!mf)return null;
+  const G=CC.grade(mf,mb,{cardType:cfg.ctype}),psa=G[0],tens=G.filter(g=>g.best&&g.best.startsWith('10')).map(g=>g.name),low=[mf,mb].some(m=>m&&(m.warn.length||m.u>2));
+  return{G,psa,tens,mf,mb,great:psa.top&&!!mb&&!low,good:(psa.top||tens.length>0||psa.bestIdx===1)&&!low}}
+function snapItem(status){const c=candidate();if(!c)return null;const{G,psa,mf,mb,tens}=c;
+  return{id:Date.now(),status,card:S.ident||null,front:mf?CC.summary(S.f.r,mf):null,back:mb?CC.summary(S.b.r,mb):null,name:($('#cname').value.trim()||'').slice(0,80),date:new Date().toLocaleDateString(),
+    ratios:[mf&&`F ${pr(mf.pl)} · ${pr(mf.pt)}`,mb&&`B ${pr(mb.pl)} · ${pr(mb.pt)}`].filter(Boolean).join('  '),psa:psa.best.split(' ')[0],top:psa.top,tens,img:snap(),grades:G.map(g=>[g.name,g.best]),backChecked:!!mb}}
+function addCurrent(status){const L=store.get('mine',[]),it=snapItem(status);if(!it)return;const i=savedId?L.findIndex(c=>c.id===savedId):-1;
+  if(i>=0){it.id=savedId;it.status=status==='saved'?(L[i].status||'saved'):status;it.actual=L[i].actual;L[i]=it}else{L.unshift(it);savedId=it.id}
+  store.set('mine',L.slice(0,80));if(status==='toGrade'){flt='toGrade';store.set('flt',flt)}mine();say(status==='toGrade'?'Added to your To Grade list.':'Saved.')}
+let syncT=0;function syncSaved(){clearTimeout(syncT);syncT=setTimeout(()=>{const L=store.get('mine',[]),i=L.findIndex(c=>c.id===savedId);if(i<0)return;const it=snapItem(L[i].status||'saved');if(!it)return;
+  L[i]={...it,id:savedId,status:L[i].status,actual:L[i].actual,sentDate:L[i].sentDate,name:L[i].name||it.name,card:S.ident||L[i].card,date:L[i].date};store.set('mine',L);mine()},500)}
+function candUI(){const c=candidate(),el=$('#cand');if(!c){el.hidden=true;return}
+  const inList=savedId&&store.get('mine',[]).some(x=>x.id===savedId&&x.status==='toGrade');el.hidden=!(c.good||inList);el.classList.toggle('m',!c.great);
+  $('#candt').textContent=c.great?'Great grading candidate':'Possible grading candidate';
+  $('#candp').textContent=(c.psa.top?'Centering fits a PSA 10':c.tens.length?`A 10 is possible at ${c.tens.join(', ')}`:'Centering fits a PSA 9')+(!c.mb?'. Check the back too.':'. Check corners, edges and surface before sending.');
+  const b=$('#tgAdd');b.disabled=!!inList;b.textContent=inList?'✓ On To Grade list':'Add to To Grade'}
+function mine(){const L=store.get('mine',[]),has=!!(S.f.r||S.b.r);$('#tgAdd2').disabled=!has;$('#savef .sc').disabled=!has;candUI();
+  const n=k=>k==='all'?L.length:L.filter(c=>stOf(c)===k).length;
+  $('#flt').innerHTML=[['toGrade','To grade'],['sent','Sent'],['graded','Graded'],['all','All']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${flt===k}">${l} ${n(k)}</button>`).join('');
+  const V=L.filter(c=>flt==='all'||stOf(c)===flt);
+  const empty={toGrade:'Cards you plan to send for grading show here. Scan a card and tap "To Grade".',sent:'Cards you\'ve sent off show here. Mark a To Grade card as sent.',graded:'Add the real grade when a card comes back. Those results train the grading model.',all:'Saved checks stay in this browser.'}[flt];
+  $('#mlist').innerHTML=(V.length?V.map(c=>{const st=stOf(c),id=c.id,cd=c.card&&c.card.name?[c.card.name,c.card.match&&c.card.match.set||c.card.set,c.card.number].filter(Boolean).join(' · '):'';
+    const act=st==='toGrade'?`<button class="lnk" data-sent="${id}">Mark as sent</button>`:st==='sent'?`<button class="lnk" data-g="${id}">Add real grade</button>`:st==='saved'?`<button class="lnk" data-tg="${id}">Move to To Grade</button>`:'';
+    return`<div class="mc"><img src="${(c.img||'').startsWith('data:image/jpeg')?c.img:''}" alt=""><div><b>${esc(c.name||cd||'Unnamed card')}</b><span class="st ${st}">${STL[st]}</span>${esc(c.date)} · ${esc(c.ratios)}${c.tens&&c.tens.length?`<br>10 possible at ${esc(c.tens.length>3?c.tens.slice(0,3).join(', ')+` +${c.tens.length-3} more`:c.tens.join(', '))}`:''}${c.backChecked===false?'<br>Back not checked':''}${c.actual?`<br><span class="real">Real grade: ${esc(c.actual.service)} ${esc(c.actual.grade)}${c.actual.cert?' · cert '+esc(c.actual.cert):''}</span>`:''}
+    <div class="acts2">${act}${st!=='graded'&&st!=='sent'?`<button class="lnk" data-g="${id}">Add real grade</button>`:''}</div>
+    <div class="rg" id="rgf${id}" hidden><select aria-label="Grading service">${SERV.map(x=>`<option>${x}</option>`).join('')}</select><input inputmode="decimal" placeholder="Grade" aria-label="Grade" size="5"><input inputmode="numeric" placeholder="Cert no. (optional)" aria-label="Certificate number" size="14"><button data-s="${id}">Save</button></div></div>
+    <div class="pill ${c.top?'t':'m'}"><b>${esc(c.psa)}</b><small>PSA max</small></div><button class="x" data-i="${id}" aria-label="Remove">×</button></div>`}).join(''):`<p class="mut" style="margin:8px 0 0;font-size:14px">${empty}</p>`)
+    +(L.length?`<div class="mfoot"><span class="mut" style="flex:1">${L.filter(c=>c.actual).length} of ${L.length} have a real grade.</span><button class="lnk" id="dset">Copy dataset</button></div>`:'')}
+$('#savef').onsubmit=e=>{e.preventDefault();addCurrent('saved')};
+$('#tgAdd2').onclick=()=>addCurrent('toGrade');$('#tgAdd').onclick=()=>addCurrent('toGrade');
+$('#flt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;store.set('flt',flt);mine()};
+$('#mlist').onclick=e=>{const L=store.get('mine',[]),q=a=>{const el=e.target.closest(`[${a}]`);return el?+el.getAttribute(a):null},at=id=>L.findIndex(c=>c.id===id);
+  let id;
+  if((id=q('data-i'))!=null){L.splice(at(id),1);if(id===savedId)savedId=null;store.set('mine',L);mine();return}
+  if((id=q('data-sent'))!=null){L[at(id)].status='sent';L[at(id)].sentDate=new Date().toISOString().slice(0,10);store.set('mine',L);mine();return}
+  if((id=q('data-tg'))!=null){L[at(id)].status='toGrade';store.set('mine',L);mine();return}
+  if((id=q('data-g'))!=null){const f=$('#rgf'+id);f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
+  if((id=q('data-s'))!=null){const f=$('#rgf'+id),[sel,gr,ce]=f.querySelectorAll('select,input'),v=gr.value.trim().replace(',','.');if(!/^(10|[1-9](\.5)?)$/.test(v)){gr.focus();gr.style.borderColor='var(--low)';return}
+    const i=at(id);L[i].actual={service:sel.value,grade:v,cert:ce.value.trim().replace(/\D/g,'').slice(0,12),date:new Date().toISOString().slice(0,10)};L[i].status='graded';store.set('mine',L);mine();return}
+  if(e.target.id==='dset')copy(JSON.stringify({format:'centering-dataset/1',exported:new Date().toISOString(),cards:L.map(({img,...c})=>c)},null,1))};
+// ---------- live camera scanner ----------
+const A=63/88;let SC={on:false};
+const canLive=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.top===window&&isSecureContext;
+async function startScan(side){
+  $('#scan').hidden=false;document.body.style.overflow='hidden';SC={on:true,side,ok:0,prev:null,quad:null,busy:false,t:0,hint:'',good:false};sideTag();smsg('Starting camera…');
+  try{SC.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){smsg('Camera not available. Close this and use Upload instead.');return}
+  const v=$('#vid');v.srcObject=SC.st;await v.play().catch(()=>{});requestAnimationFrame(tick);
+}
+function stopScan(){SC.on=false;if(SC.st)SC.st.getTracks().forEach(t=>t.stop());$('#vid').srcObject=null;$('#scan').hidden=true;document.body.style.overflow='';render(true)}
+const smsg=t=>{$('#smsg').textContent=t};const sideTag=()=>{$('#sside').textContent=SC.side==='f'?'Front':'Back'};
+function geom(){const v=$('#vid'),W=innerWidth,H=innerHeight,vw=v.videoWidth||1,vh=v.videoHeight||1,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,gh=Math.min(H*.66,W*.84/A),gw=gh*A,gx=(W-gw)/2,gy=H*.44-gh/2;return{W,H,vw,vh,s,ox,oy,gx,gy,gw,gh}}
+function tick(){if(!SC.on)return;requestAnimationFrame(tick);overlay();const now=performance.now();if(SC.busy||now-SC.t<110||!$('#vid').videoWidth)return;SC.t=now;detectFrame()}
+const sm=document.createElement('canvas'),smx=sm.getContext('2d',{willReadFrequently:true});
+function detectFrame(){
+  const g=geom(),v=$('#vid'),m=.14,rx=Math.max(0,(g.gx-g.gw*m-g.ox)/g.s),ry=Math.max(0,(g.gy-g.gh*m-g.oy)/g.s),rw=Math.min(g.vw-rx,g.gw*(1+2*m)/g.s),rh=Math.min(g.vh-ry,g.gh*(1+2*m)/g.s),k=Math.min(1,340/Math.max(rw,rh));
+  sm.width=Math.round(rw*k);sm.height=Math.round(rh*k);smx.drawImage(v,rx,ry,rw,rh,0,0,sm.width,sm.height);const D=smx.getImageData(0,0,sm.width,sm.height);
+  let f;try{f=CC.findCard(D,CC.SIZES[cfg.size],{live:true})}catch(e){f={tight:true}}
+  if(f.tight){SC.quad=null;SC.ok=0;SC.good=false;smsg('Place the card inside the frame');return}
+  const Q=f.c.map(p=>({x:rx+p.x/k,y:ry+p.y/k})),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);SC.quad=Q;
+  const ghv=g.gh/g.s,side=[d(Q[0],Q[1]),d(Q[1],Q[2]),d(Q[2],Q[3]),d(Q[3],Q[0])],long=Math.max((side[1]+side[3])/2,(side[0]+side[2])/2),short=Math.min((side[1]+side[3])/2,(side[0]+side[2])/2),ar=short/long;
+  const edge=Q.some(p=>p.x/1<rx+3/k||p.y<ry+3/k||p.x>rx+rw-3/k||p.y>ry+rh-3/k);
+  let hint='';if(edge)hint='Move the card fully inside the frame';else if(Math.abs(ar/A-1)>.12)hint='Hold the card flat, facing the camera';else if(long<ghv*.72)hint='Move closer';else if(long>ghv*1.12)hint='Move back a little';
+  const still=SC.prev&&Math.max(...Q.map((p,i)=>d(p,SC.prev[i])))<ghv*.012;SC.prev=Q;
+  if(hint){SC.ok=0;SC.good=false;smsg(hint);return}
+  SC.good=true;if(still){SC.ok++;smsg('Hold still…')}else{SC.ok=Math.max(0,SC.ok-1);smsg('Hold still…')}
+  if(SC.ok>=6)capture();
+}
+function overlay(){const c=$('#sov'),g=geom(),dpr=devicePixelRatio||1;if(c.width!==Math.round(g.W*dpr)){c.width=Math.round(g.W*dpr);c.height=Math.round(g.H*dpr)}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,g.W,g.H);
+  x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.rect(0,0,g.W,g.H);x.roundRect(g.gx,g.gy,g.gw,g.gh,14);x.fill('evenodd');
+  const col=SC.ok>=1?'#22c55e':SC.good?'#facc15':'#fff';x.strokeStyle=col;x.lineWidth=4;const L=28,r=14;x.beginPath();
+  for(const[px,py,sx,sy]of[[g.gx,g.gy,1,1],[g.gx+g.gw,g.gy,-1,1],[g.gx+g.gw,g.gy+g.gh,-1,-1],[g.gx,g.gy+g.gh,1,-1]]){x.moveTo(px,py+sy*(L+r));x.lineTo(px,py+sy*r);x.quadraticCurveTo(px,py,px+sx*r,py);x.lineTo(px+sx*(L+r),py)}x.stroke();
+  if(SC.quad){x.strokeStyle=SC.good?'rgba(34,197,94,.9)':'rgba(22,214,240,.9)';x.lineWidth=2.5;x.beginPath();SC.quad.forEach((p,i)=>{const X=g.ox+p.x*g.s,Y=g.oy+p.y*g.s;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.stroke()}
+  $('#sprog').style.width=Math.min(100,SC.ok/6*100)+'%'}
+function capture(){const v=$('#vid');if(!v.videoWidth)return;SC.busy=true;const g=geom(),mx=.4,my=.18,rx=Math.max(0,(g.gx-g.gw*mx-g.ox)/g.s),ry=Math.max(0,(g.gy-g.gh*my-g.oy)/g.s),rw=Math.min(g.vw-rx,g.gw*(1+2*mx)/g.s),rh=Math.min(g.vh-ry,g.gh*(1+2*my)/g.s);
+  const c=document.createElement('canvas');c.width=Math.round(rw);c.height=Math.round(rh);c.getContext('2d').drawImage(v,rx,ry,rw,rh,0,0,c.width,c.height);
+  const fl=$('#sflash');fl.style.opacity=.8;setTimeout(()=>fl.style.opacity=0,120);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+  const side=SC.side;const done=()=>{zoom=null;sel=null;after(side)};
+  hiRes().then(img=>{try{setSource(side,img||c,false,{live:true})}catch(e){setSource(side,c,false,{live:true})}done()});}
+async function hiRes(){try{if(!('ImageCapture' in window)||!SC.st)return null;const t=SC.st.getVideoTracks()[0],ic=new ImageCapture(t);const blob=await Promise.race([ic.takePhoto(),new Promise((_,j)=>setTimeout(j,2500))]);return await createImageBitmap(blob)}catch(e){return null}}
+function after(side){
+  if(side==='f'&&!S.b.src){smsg('Front captured ✓  Now flip the card over');SC.ok=0;SC.prev=null;SC.quad=null;SC.good=false;setTimeout(()=>{if(!SC.on)return;SC.side='b';sideTag();SC.busy=false},1600)}
+  else{smsg(side==='f'?'Front captured ✓':'Back captured ✓');setTimeout(()=>{stopScan();setSide(side==='b'&&S.f.src?'f':side)},700)}}
+$('#shot').onclick=()=>{if(SC.on&&!SC.busy)capture()};$('#sx').onclick=stopScan;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SC.on)stopScan()});
+// ---------- Pokémon card identification ----------
+let SAMPLE=null;
+if(window.claude&&claude.use)claude.use('sample').then(async s=>{if(!s)return;const l=await s.limits().catch(()=>null);if(l&&l.images){SAMPLE=s;if(S.f.r&&!S.ident&&!idWait)autoId();else idUI()}}).catch(()=>{});
+const idAvail=()=>!!(SAMPLE||cfg.proxy);
+const ID_PROMPT=`The image is a straightened photo of the FRONT of a trading card. Identify it if it is a Pokémon TCG card.
+Read the card name, the collector number printed at the bottom (e.g. "4/102", "TG07/TG30", "SWSH050", "SVP 085"), the set symbol or set code, the rarity symbol, and the language.
+Then look closely for STAMPS printed on the card, usually small logos on the artwork (often lower right or lower left of the art) or beside the set symbol:
+- "Pokémon Center" stamp: a Poké Ball logo with the words "Pokémon Center" (also city versions such as Pokémon Center Tokyo, Osaka, New York)
+- also: Prerelease, Staff, Winner, Pokémon League / Professor Program, 1st Edition, set-logo or event stamps (e.g. Pokémon Day, World Championships)
+Only report a stamp you can actually see.
+Reply with only this JSON:
+{"pokemon":true,"name":"Pikachu","set":"Scarlet & Violet Promos","setCode":"SVP","number":"SVP 027","rarity":"Promo","variant":"Pokémon Center stamp","stamps":["Pokémon Center"],"language":"English","year":2023,"confidence":"high","read":"name, SVP 027 and Pokémon Center stamp on art legible","rotate":0}
+Rules: "stamps" is [] when there is none. If there is a stamp, mention it first in "variant". "confidence" is "high" only if you could read the collector number; "medium" if you inferred the set from artwork or symbol; "low" otherwise. Use null for anything you cannot tell. "rotate" is how many degrees clockwise the image must be turned so the card reads upright (name at the top): 0 if it already does, otherwise 90, 180 or 270. If it is not a Pokémon card, reply {"pokemon":false}.`;
+function cardBlob(){return new Promise(res=>{const r=S.f.r,c=document.createElement('canvas'),h=Math.min(1100,r.H),w=Math.round(h*r.W/r.H);c.width=w;c.height=h;c.getContext('2d').drawImage(S.f.rc,r.pad,r.pad,r.W,r.H,0,0,w,h);c.toBlob(res,'image/jpeg',.9)})}
+let idJob=0,idWait=false,idErr='';
+const FIELDS=[['set','Set'],['number','Number'],['stamp','Stamp'],['rarity','Rarity'],['variant','Variant'],['year','Year'],['language','Language']];
+function idThumb(){const c=$('#idimg'),r=S.f.r,dpr=devicePixelRatio||1;c.width=72*dpr;c.height=Math.round(72*88/63*dpr);const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(r)x.drawImage(S.f.rc,r.pad,r.pad,r.W,r.H,0,0,c.width,c.height)}
+function idUI(){
+  const I=S.ident,n=$('#idname'),dl=$('#iddl'),st=$('#idst'),msg=$('#idmsg'),fix=$('#idfix');idThumb();n.classList.toggle('load',idWait);
+  fix.hidden=!S.f.r||idWait;dl.innerHTML='';msg.textContent='';st.textContent='';st.className='idst';
+  if(!S.f.r){n.textContent='Scan or upload the front';msg.textContent='The card is identified automatically.';return}
+  if(idWait){n.textContent='Identifying card…';msg.textContent='Reading the name, number and set symbol';return}
+  if(I&&I.pokemon!==false&&I.name){n.textContent=I.name;
+    const v=I.match||{},stp=Array.isArray(I.stamps)&&I.stamps.length?I.stamps.join(', '):I.stamp||null,row=(k,l)=>{if(k==='stamp')return stp?`<dt>${l}</dt><dd class="stamp">${esc(stp)}</dd>`:'';if(k==='variant'&&stp&&I.variant&&I.variant.toLowerCase().includes(String(stp).toLowerCase().split(',')[0]))return'';const val=v[k]&&k!=='number'?v[k]:I[k];return val?`<dt>${l}</dt><dd>${esc(val)}</dd>`:''};
+    dl.innerHTML=FIELDS.map(([k,l])=>row(k,l)).join('')+(v.price?`<dt>Market</dt><dd>~$${esc(v.price)}</dd>`:'');
+    if(I.source==='you'){st.textContent='Entered by you';st.className='idst'}else{const c=I.confidence==='high'?'h':I.confidence==='medium'?'m':'l';st.className='idst '+c;st.textContent=v.id?'Verified match':({h:'High',m:'Medium',l:'Low'}[c]+' confidence')}
+    if(I.read&&I.source!=='you')msg.textContent='Read: '+I.read;
+    fix.textContent='Not correct? Fix it';return}
+  if(I&&I.pokemon===false){n.textContent='Not recognised as a Pokémon card';msg.textContent='Enter the details yourself, or try a sharper photo of the front.';fix.textContent='Enter card details';return}
+  n.textContent='Card not identified';msg.textContent=idErr||(idAvail()?'':'Automatic identification works inside Claude, or on your own copy with the proxy set up.');fix.textContent='Enter card details';
+}
+async function autoId(){
+  if(!S.f.r||!idAvail())return idUI();const job=++idJob;idWait=true;idErr='';S.ident=null;idUI();
+  try{const blob=await cardBlob();let res;
+    if(SAMPLE)res=await SAMPLE.json(ID_PROMPT,{images:[blob]});
+    else{const r=await fetch(cfg.proxy+'/identify',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob}),j=await r.json();if(!r.ok||j.error)throw{message:j.error||('HTTP '+r.status)};res=j}
+    if(job!==idJob)return;S.ident=res&&typeof res==='object'?{...res,source:'auto'}:{pokemon:false};
+    const turn=res&&[90,180,270].includes(+res.rotate)?+res.rotate/90:0;if(turn&&S.f.r){let r=S.f.r;for(let k=0;k<turn;k++)r=CC.rotate(S.f.D,r,{size:cfg.size});setResult('f',r);touched.f.clear();say('Turned the front upright.');if(cur==='f')render(true);setTimeout(()=>aiBorders('f'),0)}
+  }catch(e){if(job!==idJob)return;S.ident=null;idErr=e&&e.code==='not_granted'?'Claude access wasn\'t allowed, so the card can\'t be identified automatically.':e&&e.code==='rate_limited'?'Too many requests right now.':'Couldn\'t read the card.'}
+  idWait=false;fillName();idUI();
+}
+// ---------- AI border check: Claude picks the right edge among the detector's candidates ----------
+const AIB={f:null,b:null};const touched={f:new Set(),b:new Set()};
+const ASK_BORDERS=`The image has four tiles: LEFT, RIGHT, TOP and BOTTOM sides of a straightened trading card, each magnified. In every tile the card's cut edge is at the left (cyan line marked E) and the card's interior is to the right.
+Numbered white lines are candidate positions for the INNER edge of the printed border: the place where the plain outer border colour (e.g. yellow, silver or blue) ends and the inner frame or artwork begins.
+For each tile, give the number of the line that sits exactly on that boundary. If two lines are both on it, pick the one nearest the boundary. Use 0 if no line is on it.
+Reply with only JSON: {"L":1,"R":2,"T":1,"B":1,"notes":"short reason"}`;
+function borderGrid(side){
+  const sd=S[side],r=sd.r,R=r.rect,TW=R.width,TH=R.height,d=R.data,mm=r.ppm,TWt=420,THt=280,sc=TWt/(12*mm),c=document.createElement('canvas');c.width=TWt*2;c.height=THt*2;const x=c.getContext('2d'),map={};
+  ['L','R','T','B'].forEach((s,ti)=>{const ox=(ti%2)*TWt,oy=Math.floor(ti/2)*THt,im=x.createImageData(TWt,THt),o=r.lines[s].o,sgn=s==='L'||s==='T'?1:-1,mid=vert(s)?r.pad+r.H/2:r.pad+r.W/2;
+    const P=(u,v)=>{const dd=-1.5*mm+u/sc,al=mid+(v-THt/2)/sc;return vert(s)?[o+sgn*dd,al]:[al,o+sgn*dd]};
+    for(let v=0;v<THt;v++)for(let u=0;u<TWt;u++){let[X,Y]=P(u,v);X=Math.max(0,Math.min(TW-1.001,X-.5));Y=Math.max(0,Math.min(TH-1.001,Y-.5));const x0=X|0,y0=Y|0,fx=X-x0,fy=Y-y0,i=(y0*TW+x0)*4,j=i+TW*4,q=(v*TWt+u)*4;
+      for(let ch=0;ch<3;ch++)im.data[q+ch]=(d[i+ch]*(1-fx)+d[i+4+ch]*fx)*(1-fy)+(d[j+ch]*(1-fx)+d[j+4+ch]*fx)*fy;im.data[q+3]=255}
+    x.putImageData(im,ox,oy);
+    // candidates within 0.3–10 mm of the cut edge: strongest few, plus the current line
+    const dist=p=>sgn*(p-o)/mm,cur=r.lines[s].i;let C=r.cands[s].filter(q=>dist(q.pos)>.3&&dist(q.pos)<10).sort((a,b)=>(b.strong-a.strong)||(b.v-a.v)).slice(0,5);
+    if(!C.some(q=>Math.abs(q.pos-cur)<.75))C.push({pos:cur,k:sgn*(cur-o)-.5,cur:true});C.sort((a,b)=>dist(a.pos)-dist(b.pos));map[s]=C;
+    const U=dd=>ox+(dd+1.5)*mm*sc;x.lineWidth=2;
+    x.strokeStyle='#16d6f0';x.beginPath();x.moveTo(U(0),oy);x.lineTo(U(0),oy+THt);x.stroke();
+    x.font='800 15px Manrope,sans-serif';x.textBaseline='top';
+    const lab=(t,X,Y,bg)=>{const w=x.measureText(t).width+8;x.fillStyle=bg;x.fillRect(X-w/2,Y,w,20);x.fillStyle=bg==='#fff'?'#000':'#fff';x.fillText(t,X-w/2+4,Y+2)};
+    lab('E',U(0),oy+THt-24,'#0e8fa3');
+    C.forEach((q,n)=>{const X=U(dist(q.pos));x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=3;x.beginPath();x.moveTo(X,oy+26);x.lineTo(X,oy+THt-30);x.stroke();x.strokeStyle='#fff';x.lineWidth=1.4;x.stroke();lab(String(n+1),X,oy+4+(n%2)*0,'#fff')});
+    x.fillStyle='rgba(0,0,0,.65)';x.fillRect(ox+TWt-92,oy+THt-26,88,22);x.fillStyle='#fff';x.fillText(NM[s].toUpperCase(),ox+TWt-86,oy+THt-23);
+    x.strokeStyle='#000';x.lineWidth=3;x.strokeRect(ox,oy,TWt,THt)});
+  return new Promise(res=>c.toBlob(b=>res({blob:b,map,canvas:c}),'image/jpeg',.9));
+}
+async function askVision(prompt,blobs){
+  if(SAMPLE)return SAMPLE.json(prompt,{images:blobs});
+  const b64=await Promise.all(blobs.map(b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)})));
+  const r=await fetch(cfg.proxy+'/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,images:b64})}),j=await r.json();if(!r.ok||j.error)throw{message:j.error||('HTTP '+r.status)};return j}
+async function aiBorders(side){
+  const sd=S[side];if(!sd.r||!idAvail())return;const job=sd.r;touched[side]=new Set();AIB[side]={state:'busy'};results();
+  try{const{blob,map}=await borderGrid(side),ans=await askVision(ASK_BORDERS,[blob]);if(S[side].r!==job)return;let moved=0;
+    for(const s of SIDES){const n=parseInt(ans&&ans[s],10),c=map[s][n-1];if(!c||touched[side].has(s))continue;if(Math.abs(c.pos-sd.r.lines[s].i)>.75){if(c.cur)continue;CC.useCandidate(sd.r,s,r2c(sd.r,s,c));moved++}}
+    AIB[side]={state:'done',moved};
+  }catch(e){if(S[side].r!==job)return;AIB[side]={state:'fail'}}
+  render();
+}
+const r2c=(r,s,c)=>r.cands[s].find(q=>Math.abs(q.pos-c.pos)<1e-6)||c;
+function fillName(){const I=S.ident;if(!I||!I.name)return;const sts=Array.isArray(I.stamps)&&I.stamps.length?I.stamps.join(', ')+' stamp':I.stamp?I.stamp+' stamp':null,nm=[I.name,I.match&&I.match.set||I.set,I.number,sts].filter(Boolean).join(' · ');$('#cname').value=nm;
+  if(savedId){const L=store.get('mine',[]),c=L.find(x=>x.id===savedId);if(c){c.card=I;c.name=nm;store.set('mine',L);mine()}}}
+$('#idfix').onclick=e=>{e.preventDefault();const f=$('#idform'),I=S.ident||{};for(const k of['name','set','number','variant','year'])f.elements[k].value=I[k]??'';f.elements.stamp.value=Array.isArray(I.stamps)?I.stamps.join(', '):I.stamp||'';f.hidden=false;f.elements.name.focus()};
+$('#idcancel').onclick=()=>{$('#idform').hidden=true};
+$('#idform').onsubmit=async e=>{e.preventDefault();const f=e.target,v=k=>f.elements[k].value.trim().slice(0,80)||null;
+  const stv=v('stamp');S.ident={pokemon:true,name:v('name'),set:v('set'),number:v('number'),variant:v('variant'),year:v('year'),stamps:stv?stv.split(/\s*,\s*/).filter(Boolean):[],source:'you',correctedFrom:S.ident&&S.ident.source==='auto'?{name:S.ident.name,set:S.ident.set,number:S.ident.number}:undefined};
+  f.hidden=true;fillName();idUI();
+  if(cfg.proxy&&!SAMPLE){try{const q=new URLSearchParams({name:S.ident.name,number:S.ident.number||'',set:S.ident.set||''}),r=await fetch(cfg.proxy+'/lookup?'+q),j=await r.json();if(r.ok&&j&&j.id){S.ident.match=j;fillName();idUI()}}catch(err){}}};
+$('#pf').onclick=()=>setSide('f');$('#pb').onclick=()=>setSide('b');
+$('#fupf').onclick=e=>{e.stopPropagation();pick('f')};$('#fupb').onclick=e=>{e.stopPropagation();pick('b')};
+function render(resetView){const sd=S[cur];if(sd.r&&!corners){if(resetView||!target)goView(zoom?zoomView(sd.r,zoom):fullView(sd.r),true)}draw();results()}
+addEventListener('resize',()=>{draw()});
+
+// ---------- standards ----------
+const fq=r=>r==null?'—':Array.isArray(r)?(r[0]===r[1]?`${r[0]}/${100-r[0]}`:`${r[0]}/${100-r[0]} + ${r[1]}/${100-r[1]}`):`${r}/${+(100-r).toFixed(1)}`;
+const fb=r=>r==null?'—':typeof r==='object'?fq(r[cfg.ctype]):r===99?'sliver':r===100?'any':fq(r);
+function std(){$('#std').innerHTML=CC.GRADERS.map(g=>`<div><h3>${g.name} <a href="${g.src}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600">source</a></h3><table><thead><tr><th>Grade</th><th>Front</th><th>Back</th></tr></thead><tbody>${g.g.map(r=>`<tr><td>${esc(r[0]+(r[1]?' '+r[1]:''))}</td><td>${fq(r[2])}</td><td>${fb(r[3])}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:6px">${esc(g.note)}</p></div>`).join('')}
+
+// ---------- sample cards (synthetic, known borders) ----------
+function makeCard(o){const k=12,W=63*k,H=88*k,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=o.border;x.beginPath();x.roundRect(0,0,W,H,3*k);x.fill();
+  const L=o.b[0]*k,R=o.b[1]*k,T=o.b[2]*k,B=o.b[3]*k,iw=W-L-R,ih=H-T-B;x.fillStyle=o.frame;x.fillRect(L,T,iw,ih);const g=x.createLinearGradient(0,T,0,T+ih);o.grad.forEach((cl,i)=>g.addColorStop(i/(o.grad.length-1),cl));x.fillStyle=g;x.fillRect(L+1.2*k,T+1.2*k,iw-2.4*k,ih-2.4*k);
+  if(o.front){x.fillStyle='rgba(255,255,255,.85)';x.fillRect(L+1.2*k,T+1.2*k,iw-2.4*k,6*k);x.fillStyle='#222';x.font=`800 ${4*k}px Manrope,sans-serif`;x.fillText('Emberfox',L+3*k,T+5.8*k);x.fillStyle='#f6f1e4';x.fillRect(L+3*k,T+9*k,iw-6*k,34*k);const r=x.createRadialGradient(L+iw/2,T+26*k,2*k,L+iw/2,T+26*k,16*k);r.addColorStop(0,'#ffcc4d');r.addColorStop(1,'#e2582b');x.fillStyle=r;x.beginPath();x.arc(L+iw/2,T+26*k,13*k,0,7);x.fill();x.fillStyle='rgba(30,30,30,.55)';for(let i=0;i<5;i++)x.fillRect(L+4*k,T+(48+i*5)*k,(iw-8*k)*(i%2?.7:.9),1.6*k)}
+  else{const r=x.createRadialGradient(L+iw/2,T+ih/2,3*k,L+iw/2,T+ih/2,30*k);r.addColorStop(0,'#bcd0ff');r.addColorStop(1,o.grad[1]);x.fillStyle=r;x.beginPath();x.ellipse(L+iw/2,T+ih/2,18*k,24*k,0,0,7);x.fill();x.fillStyle='#fff';x.font=`800 ${6*k}px Manrope,sans-serif`;x.textAlign='center';x.fillText('TCG',L+iw/2,T+ih/2+2*k)}return c}
+function photo(card,ang,seed){const W=1500,H=1700,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#3f4b45';x.fillRect(0,0,W,H);let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<4000;i++){x.fillStyle=`rgba(${rnd()>.5?255:0},${rnd()>.5?255:0},${rnd()>.5?255:0},.05)`;x.fillRect(rnd()*W,rnd()*H,2+rnd()*4,2+rnd()*4)}
+  x.save();x.translate(W/2+20,H/2-10);x.rotate(ang*Math.PI/180);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(card,-card.width/2*1.25,-card.height/2*1.25,card.width*1.25,card.height*1.25);x.restore();return c}
+std();
+function sample(){const b=cur==='b';if(b)setSource('b',photo(makeCard({front:0,border:'#2c4fa6',frame:'#22408c',grad:['#3c63c4','#1d3678'],b:[2.1,3.5,2.5,2.9]}),-3,11),true);else setSource('f',photo(makeCard({front:1,border:'#f1cc3c',frame:'#c9a227',grad:['#9fd3f0','#4b8fc9'],b:[3.0,2.2,2.6,3.1]}),4.5,7),true);say('Sample card loaded. Upload your own to replace it.');render(true)}
+render(true);
+}
+</script>
+</body>
+</html>

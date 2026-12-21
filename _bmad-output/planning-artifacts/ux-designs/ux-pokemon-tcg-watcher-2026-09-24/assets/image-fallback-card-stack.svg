@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"
+     role="img" aria-label="No product image available">
+  <!--
+    image-fallback-card-stack
+    Pokemon TCG Watcher — {components.image-fallback}
+
+    The standard treatment for a retailer record with no usable product image.
+    Three cards at the real TCG aspect ratio (63:88), stacked.
+
+    Original artwork. Deliberately carries no Pokemon trademark, no card-back
+    motif and no Poke Ball device — see DESIGN.md Open Question 11.
+
+    Monochrome via currentColor so one asset serves both modes:
+      light  color: {colors.text-muted}   #8A90A0
+      dark   color: {colors.text-muted-dark} #6E7688
+
+    Never tinted. Never varied. Never carries card state.
+  -->
+  <g fill="currentColor">
+    <rect x="29" y="16" width="62" height="88" rx="7"
+          transform="rotate(-9 60 60)" opacity="0.16"/>
+    <rect x="29" y="16" width="62" height="88" rx="7"
+          transform="rotate(5 60 60)" opacity="0.22"/>
+    <rect x="29" y="16" width="62" height="88" rx="7" opacity="0.34"/>
+  </g>
+  <rect x="35" y="22" width="50" height="76" rx="4"
+        fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.30"/>
+</svg>

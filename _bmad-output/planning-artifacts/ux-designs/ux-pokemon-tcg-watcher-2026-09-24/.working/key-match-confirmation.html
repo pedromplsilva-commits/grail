@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokemon TCG Watcher — Unmatched queue &amp; match confirmation flow</title>
+<style>
+/* =====================================================================
+   POKEMON TCG WATCHER — KEY SCREEN: UNMATCHED QUEUE + MATCH CONFIRMATION
+   Static mock. Inline CSS only. No JS, no network, no image files,
+   no external fonts. Renders fully offline.
+
+   Continues .working/key-feed.html and .working/key-feed-collections.html.
+   Card anatomy, sheet chrome, series>set picker and every hex value are
+   carried over VERBATIM. No new palette invented on this screen.
+
+   GOVERNING DECISIONS (from .memlog.md — this surface is bound by these)
+   ---------------------------------------------------------------------
+   memlog (decision) UNMATCHED BUCKET REFRAMED: not a dumping ground but
+       a shrinking OPERATOR QUEUE. Automated identification runs first;
+       the operator resolves only the remainder, and each resolution is
+       stored as a permanent alias. The queue is therefore FINITE and
+       visibly going down — the count and the progress bar are the whole
+       argument of Panel 1.
+
+   memlog (decision) MATCH CONFIRMATION FLOW: for products that fail
+       initial automated matching ONLY, the app proposes a best-guess
+       expansion and asks "Is this correctly assigned to <Set>?" with
+       tick (confirm) / cross (reject). Reject opens a set assignment
+       picker REUSING the two-level series>set filter. Confirmed and
+       corrected assignments both persist as permanent aliases.
+
+   memlog (decision) Products matched confidently on first pass
+       (EAN/GTIN or strict title normalisation) are NEVER shown for
+       confirmation — no busywork. 154 of 160 products never reach
+       this surface at all.
+
+   memlog (decision) Match confirmation must NEVER block or interrupt
+       the alert-to-buy path. Calm opt-in queue, never a modal over a
+       live restock. Hence: reached deliberately from the feed's
+       Unmatched bucket or from Settings, dismissible at every step,
+       and "Skip for now" is present on the decision screen itself.
+
+   memlog (assumption) OPEN: who may confirm matches? v1 is OPERATOR
+       ONLY — wrong crowd answers would corrupt the alias table.
+       Opening it up needs a trust or consensus model. Deferred.
+
+   memlog (decision) FILTER IS TWO-LEVEL: 12 series collapsing ~161
+       sets. Panel 3 is that same picker in ASSIGNMENT MODE — the only
+       differences are single-select instead of multi-select, and an
+       explicit escape hatch. Set symbol slots stay reserved (dashed)
+       because this mock makes no network requests.
+
+   memlog (decision) Sort sets NEWEST-FIRST by releaseDate.
+
+   memlog (decision) IMAGERY: retailer-supplied product images only,
+       even low resolution. No generated / stock / default placeholders.
+       The wells here are CSS-only and deliberately inconsistent. The
+       HERO image in Panel 2 is on purpose the WORST case — a ~90px
+       thumbnail upscaled into a large well — because the confirmation
+       screen must stay readable when the picture is useless.
+
+   COLOUR RULE ENFORCED ON THIS SURFACE
+   ---------------------------------------------------------------------
+   Brand yellow #FFCB05 and red #EE1515 DO NOT APPEAR ANYWHERE in this
+   flow. They are reserved exclusively for NEW and BACK IN STOCK alert
+   states. Housekeeping is not an alert. This surface is deliberately
+   calm: near-black, white, recessed grey and muted grey only.
+   Confirm and reject are separated by GLYPH, SHAPE, FILL and TEXT —
+   never by green-vs-red. The flow is fully legible in greyscale and to
+   a colour-blind operator.
+   ===================================================================== */
+
+/* ---- tokens, verbatim from key-feed.html / color-themes-1.html v4.light ---- */
+:root{
+  --page:#F7F8FC;   /* surface.page        */
+  --card:#FFFFFF;   /* surface.card        */
+  --act:#14161C;    /* accent.action       */
+  --actT:#FFFFFF;
+  --h:#14161C;      /* text.heading        */
+  --b:#3E4453;      /* text.body           */
+  --m:#8A90A0;      /* text.muted          */
+  --pc:#EDF0F7;     /* price.container / recessed surface */
+  --gh:#5B6274;     /* group.header        */
+  --disc:#99A0B0;   /* disclosure.text     */
+  --gone:#A8AEBD;   /* stock.gone / muted text per brief */
+  /* DELIBERATELY ABSENT ON THIS SCREEN:
+     --loud:#FFCB05;  --badge:#EE1515;  --ok:#12A150;
+     alert hues and the stock-green are not used by housekeeping. */
+
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",
+         Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:var(--sans);
+  background:#DCDEE4;              /* page chrome — doc background, not a product token */
+  color:#2A2E38;
+  padding:40px 24px 72px;
+}
+
+/* ============================ doc chrome ============================ */
+.doc-head{max-width:1810px;margin:0 auto 26px}
+.doc-kicker{
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#7A8090;margin-bottom:8px;
+}
+.doc-title{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.doc-sub{font-size:13px;color:#61667A;margin-top:6px;max-width:104ch;line-height:1.55}
+.doc-sub b{font-weight:800;color:#14161C}
+
+.stage{
+  max-width:1810px;margin:0 auto;
+  display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap;
+}
+.panel{flex:0 0 414px;width:414px}
+.plabel{margin-bottom:12px;min-height:104px}
+.plabel .pk{
+  display:inline-block;background:#14161C;color:#FFFFFF;border-radius:999px;
+  font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 11px;margin-bottom:7px;
+}
+.plabel .pk.branch{background:transparent;color:#5B6274;border:1px solid #C3C9D6}
+.plabel .pt{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.plabel .pd{font-size:11.5px;line-height:1.5;color:#61667A;margin-top:4px}
+
+/* ============================ device frame ========================== */
+.phone{
+  background:#101218;
+  border-radius:54px;
+  padding:12px;
+  box-shadow:0 30px 60px rgba(16,18,24,.28), 0 2px 0 rgba(255,255,255,.35) inset;
+}
+.screen{
+  position:relative;
+  width:390px;height:844px;
+  background:var(--page);
+  border-radius:43px;
+  overflow:hidden;
+}
+.screen.sheet{background:#FFFFFF}
+
+/* notch */
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:124px;height:30px;background:#101218;
+  border-radius:0 0 18px 18px;z-index:40;
+}
+
+/* status bar */
+.statusbar{
+  height:46px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 6px;font-size:13px;font-weight:700;color:var(--h);
+  letter-spacing:.01em;
+}
+.sb-right{display:flex;align-items:center;gap:5px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:10px}
+.bars i{width:3px;background:var(--h);border-radius:1px;display:block}
+.bars i:nth-child(1){height:4px}
+.bars i:nth-child(2){height:6px}
+.bars i:nth-child(3){height:8px}
+.bars i:nth-child(4){height:10px}
+.wifi{width:12px;height:9px;border-radius:50% 50% 0 0/100% 100% 0 0;
+  border:2px solid var(--h);border-bottom:none}
+.batt{width:21px;height:10px;border:1.5px solid var(--h);border-radius:3px;
+  position:relative;padding:1.5px}
+.batt::after{content:"";position:absolute;right:-3.5px;top:3px;width:2px;height:4px;
+  background:var(--h);border-radius:0 1px 1px 0}
+.batt i{display:block;height:100%;width:72%;background:var(--h);border-radius:1px}
+
+/* ---- nav bar: back chevron, title, dismiss. Dismiss is present on EVERY
+        screen of the flow — the queue is never a trap. ---- */
+.navbar{
+  height:52px;padding:0 14px;display:flex;align-items:center;gap:10px;
+}
+.backb{
+  width:34px;height:34px;border-radius:50%;background:var(--pc);flex:0 0 34px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;color:var(--b);line-height:1;padding-right:2px;
+}
+.navbar .nt{flex:1;min-width:0}
+.navbar .nt .t{font-size:15px;font-weight:800;letter-spacing:-.025em;color:var(--h);line-height:1.1}
+.navbar .nt .s{font-size:10px;font-weight:600;color:var(--m);margin-top:2px;letter-spacing:.01em}
+.closeb{
+  width:34px;height:34px;border-radius:50%;background:var(--pc);flex:0 0 34px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:var(--b);line-height:1;
+}
+.grabber{width:38px;height:4px;border-radius:999px;background:#DFE3EC;margin:8px auto 0}
+
+.sheetbar{
+  height:56px;padding:0 14px;display:flex;align-items:center;gap:11px;
+  border-bottom:1px solid #F0F2F7;
+}
+.sheetbar .stitle{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--h);flex:1;min-width:0}
+.sheetbar .ssub{font-size:10px;font-weight:600;color:var(--m);margin-top:2px}
+
+/* ============================ panel 1 =============================== */
+.body{padding:0 16px}
+
+/* breadcrumb proving the queue is REACHED, never pushed */
+.crumbs{display:flex;align-items:center;gap:6px;padding:2px 2px 12px;flex-wrap:wrap}
+.crumbs .c{
+  font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--m);background:var(--pc);border-radius:999px;padding:4px 9px;line-height:1;
+}
+.crumbs .c.here{background:var(--act);color:var(--actT)}
+.crumbs .sep{font-size:11px;color:#C3C9D6;line-height:1}
+
+/* the queue meter — the whole point of Panel 1: FINITE and SHRINKING */
+.meter{
+  background:var(--card);border-radius:26px;padding:20px 20px 18px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.meter .big{display:flex;align-items:flex-end;gap:10px}
+.meter .num{font-size:52px;font-weight:800;letter-spacing:-.05em;color:var(--h);line-height:.86}
+.meter .lab{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--b);padding-bottom:4px;line-height:1.2}
+.meter .sub{font-size:11.5px;line-height:1.5;color:var(--m);margin-top:10px}
+.meter .sub b{font-weight:800;color:var(--b)}
+
+.bar{
+  margin-top:14px;height:10px;border-radius:999px;background:var(--pc);
+  overflow:hidden;display:flex;
+}
+.bar i{display:block;height:100%;background:var(--act);border-radius:999px}
+/* remaining segment is drawn as ticks so "how many are left" is countable,
+   not just a proportion */
+.ticks{display:flex;gap:3px;margin-top:9px}
+.ticks span{flex:1;height:5px;border-radius:999px;background:var(--pc)}
+.ticks span.done{background:var(--act)}
+.barrow{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px}
+.barrow .l{font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--h)}
+.barrow .r{font-size:10.5px;font-weight:600;color:var(--m)}
+
+.trend{
+  margin-top:12px;padding-top:12px;border-top:1px solid #F1F3F8;
+  font-size:10.5px;line-height:1.5;color:var(--m);
+}
+.trend b{font-weight:800;color:var(--b)}
+
+/* primary + escape, stacked. The escape is a peer, not a footnote. */
+.stack{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.bigbtn{
+  height:54px;border-radius:999px;background:var(--act);color:var(--actT);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:14.5px;font-weight:800;letter-spacing:-.015em;
+  box-shadow:0 12px 26px rgba(20,22,28,.20);
+}
+.bigbtn .cnt{
+  background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;
+}
+.ghostbtn{
+  height:48px;border-radius:999px;background:transparent;border:1.5px solid #D9DEE8;
+  color:var(--b);display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;letter-spacing:-.01em;
+}
+.optin{
+  text-align:center;font-size:10.5px;line-height:1.5;color:var(--disc);margin-top:10px;
+}
+
+/* preview of what is actually waiting — compact rows, not cards */
+.seclabel{
+  display:flex;align-items:baseline;justify-content:space-between;padding:20px 2px 6px;
+}
+.seclabel .sl{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gh)}
+.seclabel .sr{font-size:10px;font-weight:600;color:var(--disc)}
+
+.qrow{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border-radius:18px;padding:9px 12px 9px 9px;margin-bottom:7px;
+}
+.qrow .qwell{
+  width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:#FFFFFF;
+  border:1px solid #EEF1F6;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;
+}
+.qrow .qi{flex:1;min-width:0}
+.qrow .qt{
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;color:var(--h);line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.qrow .qm{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--disc);margin-top:3px;display:flex;align-items:center;gap:5px}
+.qrow .qm .dd{width:3px;height:3px;border-radius:50%;background:#CBD1DC}
+.qrow .qg{
+  flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.02em;color:var(--m);
+  border:1px solid #E2E6EF;border-radius:999px;padding:4px 8px;line-height:1;max-width:98px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.qrow .qg.nil{border-style:dashed;color:var(--gone)}
+
+/* ============================ panel 2 =============================== */
+/* step dots: position in a finite sequence, 3 of 6 */
+.steps{display:flex;align-items:center;gap:5px;padding:0 2px 12px}
+.steps i{width:22px;height:4px;border-radius:999px;background:#E1E5EE;display:block}
+.steps i.done{background:#C0C6D3}
+.steps i.now{background:var(--act);width:34px}
+.steps .lbl{margin-left:7px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--m)}
+
+.subject{
+  background:var(--card);border-radius:26px;padding:12px 12px 14px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+/* HERO image well — same containment rule as the feed card: fixed box,
+   neutral fill, asset CONTAINED not cropped. Deliberately the worst
+   asset in the set: a ~90px thumbnail stranded in a big well. */
+.hwell{
+  height:152px;border-radius:19px;background:#FFFFFF;border:1px solid #EFF1F6;
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.shot{position:relative;height:100%;display:block}
+.shot::before{
+  content:"";position:absolute;inset:14% 16%;border-radius:3px;
+  background:linear-gradient(158deg,#A9B7CC 0%,#8494AE 48%,#6E7F99 100%);
+}
+.shot::after{
+  content:"";position:absolute;left:16%;right:16%;top:44%;height:17%;
+  background:#D3DCE9;opacity:.9;
+}
+.shot.q-pillar{width:44%}
+.shot.q-lowres{width:86%;filter:blur(1.1px) saturate(.72)}
+.shot.q-lowres::before{border-radius:1px}
+.shot.q-thumb{width:34%;height:56%;filter:blur(1.5px) saturate(.6) contrast(.94)}
+.shot.q-letter{width:100%;height:58%}
+.shot.q-crop{width:122%;margin-left:14%}
+.shot.q-jpeg{width:80%;filter:contrast(1.14) saturate(.68)}
+.shot.pix{background-image:
+   linear-gradient(90deg,rgba(255,255,255,.28) 1px,transparent 1px),
+   linear-gradient(rgba(20,22,28,.09) 1px,transparent 1px);
+   background-size:7px 7px;}
+.shot.band::after{box-shadow:0 7px 0 -4px rgba(20,22,28,.10),0 -7px 0 -4px rgba(255,255,255,.35)}
+/* worst case: 90px source blown up to 152px well — visibly mushy + blocky */
+.shot.q-awful{width:30%;height:48%;filter:blur(2.1px) saturate(.5) contrast(.9)}
+
+.imgnote{
+  position:absolute;left:10px;bottom:9px;
+  font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--gone);background:rgba(255,255,255,.88);border-radius:999px;padding:3px 7px;line-height:1;
+}
+
+.rawlab{
+  font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--disc);margin:13px 2px 5px;
+}
+.rawtitle{
+  font-size:16.5px;font-weight:800;letter-spacing:-.03em;color:var(--h);line-height:1.22;
+  padding:0 2px;
+}
+.metarow{display:flex;align-items:center;gap:7px;padding:10px 2px 0;flex-wrap:wrap}
+/* retailer tag — identical treatment to the feed card: colourless outline pill */
+.rtag{
+  display:inline-flex;align-items:center;gap:4px;
+  border:1px solid #DBE0EA;border-radius:999px;background:transparent;
+  font-size:9px;font-weight:700;letter-spacing:.02em;line-height:1;
+  color:var(--m);padding:4px 8px 4px 6px;
+}
+.rtag .rd{width:5px;height:5px;border-radius:1.5px;flex:0 0 5px;background:var(--gone)}
+.mchip{
+  background:var(--pc);color:var(--b);border-radius:999px;
+  font-size:9px;font-weight:700;letter-spacing:.02em;padding:4px 9px;line-height:1;
+}
+
+/* ---- the guess, given its own recessed block so it reads as the app's
+        claim about the product, not as part of the product data ---- */
+.guess{
+  margin-top:14px;background:var(--pc);border-radius:22px;padding:14px;
+}
+.guess .gl{
+  font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gh);margin-bottom:9px;
+}
+.guess .grow{display:flex;align-items:center;gap:11px}
+.setsym{
+  width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+  border:1.5px dashed #C7CDDA;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:7px;font-weight:800;letter-spacing:.04em;color:#B2B8C6;line-height:1.15;
+}
+.guess .gi{flex:1;min-width:0}
+.guess .gn{font-size:20px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1.05}
+.guess .gd{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--disc);margin-top:4px}
+
+/* why the app guessed — confidence stated honestly, encoded by FILL not hue */
+.why{
+  margin-top:12px;padding-top:11px;border-top:1px solid #E1E6F0;
+  display:flex;align-items:center;gap:9px;
+}
+.conf{display:flex;gap:3px;flex:0 0 auto}
+.conf i{width:13px;height:6px;border-radius:999px;background:#D5DAE4;display:block}
+.conf i.on{background:var(--act)}
+.why .wt{font-size:10.5px;line-height:1.4;color:var(--b);font-weight:600}
+.why .wt b{font-weight:800;color:var(--h)}
+
+/* ---- the question ---- */
+.question{
+  margin:18px 2px 14px;
+  font-size:21px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1.2;
+}
+.question .set{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* ---- the two controls.
+        EQUAL WEIGHT: same width, same height, same radius, same type size.
+        DISTINGUISHED WITHOUT COLOUR on four independent channels:
+          1. glyph      tick vs cross
+          2. shape      circular glyph holder vs square glyph holder
+          3. fill       solid near-black vs white with a 2px near-black rule
+          4. text       "Yes, correct" vs "No, wrong set"
+        No green. No red. Reads identically in greyscale. ---- */
+.choices{display:flex;gap:10px}
+.choice{
+  flex:1 1 0;min-width:0;border-radius:24px;padding:16px 12px 15px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+}
+.choice.yes{background:var(--act);color:var(--actT);box-shadow:0 12px 26px rgba(20,22,28,.20)}
+.choice.no{background:#FFFFFF;border:2px solid var(--act);color:var(--h)}
+.gholder{
+  width:46px;height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;line-height:1;
+}
+.gholder.circ{border-radius:50%;background:#FFFFFF;color:var(--act)}
+.gholder.sq{border-radius:13px;background:var(--act);color:#FFFFFF}
+.choice .cl{font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.choice .cs{font-size:9.5px;font-weight:600;line-height:1.35;opacity:.66}
+
+/* quiet skip — present, deliberately low-contrast, never the default */
+.skip{
+  margin-top:14px;text-align:center;
+  font-size:12.5px;font-weight:700;color:var(--m);letter-spacing:-.005em;
+}
+.skiphint{
+  margin-top:5px;text-align:center;font-size:10px;line-height:1.45;color:var(--disc);
+}
+
+/* ============================ panel 3 =============================== */
+/* assignment-mode context strip: what you are assigning, always on screen */
+.ctx{
+  margin:10px 16px 0;background:var(--pc);border-radius:18px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;
+}
+.ctx .cw{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#FFFFFF;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.ctx .ci{flex:1;min-width:0}
+.ctx .cl{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gh)}
+.ctx .ct{font-size:11.5px;font-weight:700;letter-spacing:-.01em;color:var(--h);line-height:1.25;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.slist{padding:0 16px}
+
+/* search — identical to the feed filter */
+.searchf{
+  margin:12px 0 4px;height:42px;border-radius:999px;background:var(--pc);
+  display:flex;align-items:center;gap:9px;padding:0 15px;
+}
+.g-search{width:15px;height:15px;position:relative;flex:0 0 15px}
+.g-search i{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;
+  border:1.6px solid var(--m)}
+.g-search::after{content:"";position:absolute;right:0;bottom:0;width:6px;height:1.6px;
+  background:var(--m);border-radius:2px;transform:rotate(45deg)}
+.searchf .ph{font-size:12.5px;font-weight:600;color:var(--m)}
+.searchf .caret{width:1.5px;height:15px;background:var(--act);margin-left:-6px;opacity:.55}
+
+/* level breadcrumb: proves this is still the two-level series > set picker */
+.lvl{display:flex;align-items:center;gap:7px;padding:12px 2px 2px}
+.lvl .l1{
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--m);background:var(--pc);border-radius:999px;padding:5px 10px;line-height:1;
+}
+.lvl .sep{font-size:12px;color:#C3C9D6;line-height:1}
+.lvl .l2{
+  font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--actT);background:var(--act);border-radius:999px;padding:5px 10px;line-height:1;
+}
+.lvl .cnt{margin-left:auto;font-size:9.5px;font-weight:600;color:var(--disc)}
+
+/* set row — same anatomy as the filter, but SINGLE-select radio not checkbox */
+.setrow{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 2px;border-bottom:1px solid #F1F3F8;
+}
+.setrow:last-child{border-bottom:none}
+.setrow .setsym{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:6.5px}
+.setinfo{flex:1;min-width:0}
+.setinfo .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.setinfo .d{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--disc);margin-top:3px}
+.setinfo .n2{font-size:9.5px;font-weight:600;color:var(--m);margin-top:2px}
+/* RADIO, not a checkbox — one assignment only, per the memlog decision */
+.radio{
+  width:23px;height:23px;flex:0 0 23px;border-radius:50%;
+  border:1.6px solid #D3D8E3;background:transparent;
+  display:flex;align-items:center;justify-content:center;
+}
+.radio i{width:0;height:0;border-radius:50%;background:transparent;display:block}
+.radio.on{border-color:var(--act);border-width:2px}
+.radio.on i{width:11px;height:11px;background:var(--act)}
+.setrow.sel{background:#FBFCFE}
+.setrow.rejected .setinfo .n{color:var(--gone);text-decoration:line-through;
+  text-decoration-thickness:1px}
+.setrow.rejected .setsym{border-color:#E1E5ED;color:#D0D5DF}
+.wasguess{
+  display:inline-block;border:1px dashed var(--gone);color:var(--gone);border-radius:999px;
+  font-size:7.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  padding:2px 6px;line-height:1;margin-left:6px;vertical-align:1px;
+}
+.tagnow{
+  display:inline-block;background:var(--act);color:var(--actT);border-radius:999px;
+  font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:2.5px 6px;line-height:1;margin-left:6px;vertical-align:1px;
+}
+
+/* collapsed series rows: the other 11 series are one tap away */
+.srow{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 2px;border-bottom:1px solid #F1F3F8;
+}
+.scode{
+  flex:0 0 40px;height:26px;border-radius:8px;background:var(--pc);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--gh);letter-spacing:.02em;
+}
+.sname{flex:1;min-width:0}
+.sname .n{font-size:13px;font-weight:700;letter-spacing:-.018em;color:var(--h);line-height:1.15}
+.sname .t{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--disc);margin-top:2px}
+.scount{font-size:11px;font-weight:700;color:var(--b);white-space:nowrap}
+.scount span{font-size:9px;font-weight:600;color:var(--disc);margin-left:3px}
+.chev{font-size:15px;font-weight:600;color:#C3C9D6;line-height:1;flex:0 0 9px;text-align:right}
+
+/* action bar, carried over from the filter sheet */
+.actionbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;
+  padding:14px 16px 26px;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.95) 34%,#FFFFFF 100%);
+  display:flex;align-items:center;gap:10px;
+}
+.applybtn{
+  flex:1;height:52px;border-radius:999px;background:var(--act);color:var(--actT);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13.5px;font-weight:800;letter-spacing:-.015em;
+  box-shadow:0 12px 26px rgba(20,22,28,.22);text-align:center;padding:0 12px;
+}
+/* the escape hatch — a real, always-visible peer control, not a buried link */
+.escbtn{
+  flex:0 0 auto;height:52px;padding:0 16px;border-radius:999px;
+  background:transparent;border:1.5px dashed #C7CDDA;color:var(--b);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:800;letter-spacing:-.01em;line-height:1.15;
+}
+.escbtn small{font-size:8.5px;font-weight:600;color:var(--m);letter-spacing:.02em;margin-top:2px}
+
+.scrim{
+  position:absolute;left:0;right:0;bottom:0;height:104px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.84) 60%,#FFFFFF 100%);
+  z-index:20;
+}
+.scrim.page{
+  background:linear-gradient(180deg,rgba(247,248,252,0) 0%,rgba(247,248,252,.84) 60%,rgba(247,248,252,1) 100%);
+}
+
+/* ============================ panel 4 =============================== */
+/* deliberately understated. No celebration, no confetti, no colour event. */
+.saved{
+  margin:14px 16px 0;background:var(--card);border-radius:26px;padding:20px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.savedhead{display:flex;align-items:center;gap:11px}
+.savedmark{
+  width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+  border:2px solid var(--act);color:var(--act);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;line-height:1;
+}
+.savedhead .st{font-size:19px;font-weight:800;letter-spacing:-.035em;color:var(--h);line-height:1}
+.savedhead .ss{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--disc);margin-top:4px}
+.rule{
+  margin-top:14px;background:var(--pc);border-radius:18px;padding:13px 14px;
+  font-size:12.5px;line-height:1.5;color:var(--b);
+}
+.rule b{font-weight:800;color:var(--h)}
+.rule .k{
+  display:block;font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gh);margin-bottom:7px;
+}
+.alias{
+  margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10px;color:var(--b);
+}
+.alias .frag{background:#FFFFFF;border:1px solid #E1E6F0;border-radius:7px;padding:4px 7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alias .arr{color:var(--m);font-weight:700}
+.alias .dst{background:var(--act);color:var(--actT);border-radius:7px;padding:4px 7px;font-weight:700}
+
+.undo{
+  margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:12px;border-top:1px solid #F1F3F8;
+}
+.undo .ut{font-size:10.5px;line-height:1.45;color:var(--m)}
+.undo .ub{
+  flex:0 0 auto;height:34px;padding:0 15px;border-radius:999px;border:1.5px solid #D9DEE8;
+  display:flex;align-items:center;font-size:11.5px;font-weight:800;color:var(--b);
+}
+
+/* the count going down, restated at the moment of resolution */
+.dec{
+  margin:12px 16px 0;background:var(--card);border-radius:22px;padding:15px 18px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.decrow{display:flex;align-items:center;gap:12px}
+.decfrom{font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--gone);line-height:1;
+  text-decoration:line-through;text-decoration-thickness:2px}
+.decarr{font-size:15px;font-weight:700;color:#C3C9D6;line-height:1}
+.decto{font-size:34px;font-weight:800;letter-spacing:-.045em;color:var(--h);line-height:.9}
+.declab{font-size:12px;font-weight:700;letter-spacing:-.015em;color:var(--b);line-height:1.25;flex:1}
+
+/* immediate advance to the next item — no dead end, no dialog to dismiss */
+.nextlab{
+  display:flex;align-items:baseline;justify-content:space-between;padding:20px 18px 6px;
+}
+.nextlab .nl{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gh)}
+.nextlab .nr{font-size:10px;font-weight:600;color:var(--disc)}
+.nextcard{
+  margin:0 16px;background:var(--card);border-radius:24px;padding:12px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.nextcard .nwell{
+  height:92px;border-radius:16px;background:#FFFFFF;border:1px solid #EFF1F6;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;
+}
+.nextcard .nt{font-size:14px;font-weight:800;letter-spacing:-.028em;color:var(--h);
+  line-height:1.22;margin-top:11px;padding:0 2px}
+.nextcard .nq{font-size:11.5px;font-weight:700;color:var(--b);margin-top:8px;padding:0 2px}
+.nextcard .nq span{font-weight:800;color:var(--h)}
+
+.donerow{padding:14px 16px 0;display:flex;justify-content:center}
+.donebtn{
+  height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #D9DEE8;
+  display:flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--b);
+}
+
+/* ============================ annotations =========================== */
+.annot{max-width:1810px;margin:52px auto 0}
+.annot > h2{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#14161C}
+.annot > p.lede{font-size:13px;color:#61667A;margin:6px 0 22px;max-width:104ch;line-height:1.55}
+.arow{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}
+.acol{
+  flex:1 1 320px;min-width:300px;
+  background:#FFFFFF;border-radius:24px;padding:20px;
+  box-shadow:0 1px 2px rgba(20,22,28,.07);
+  display:flex;flex-direction:column;
+}
+.acol .ak{
+  display:inline-block;align-self:flex-start;
+  border:1px solid #E2E6EF;border-radius:999px;padding:3px 9px;margin-bottom:10px;
+  font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#7A8090;
+}
+.acol .ak.rule{background:#14161C;border-color:#14161C;color:#FFFFFF}
+.acol .ak.open{border-style:dashed;color:#8A90A0}
+.acol h3{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#14161C;margin-bottom:8px;line-height:1.25}
+.acol p{font-size:12.5px;line-height:1.55;color:#3E4453;margin-bottom:9px}
+.acol p:last-child{margin-bottom:0}
+.acol b{font-weight:800;color:#14161C}
+.acol code{font-family:var(--mono);font-size:11px;background:#F1F3F8;padding:1px 5px;border-radius:5px;color:#3E4453}
+.acol ul{margin:0 0 9px 16px}
+.acol li{font-size:12.5px;line-height:1.5;color:#3E4453;margin-bottom:5px}
+
+.footnote{
+  max-width:1810px;margin:20px auto 0;background:#FFFFFF;border-radius:20px;padding:18px 22px;
+  box-shadow:0 1px 2px rgba(20,22,28,.06);
+}
+.footnote h3{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#7A8090;margin-bottom:8px}
+.footnote p{font-size:12.5px;line-height:1.6;color:#3E4453;margin-bottom:7px}
+.footnote p:last-child{margin-bottom:0}
+.footnote b{font-weight:800;color:#14161C}
+.footnote code{font-family:var(--mono);font-size:11px;background:#F1F3F8;padding:1px 5px;border-radius:5px;color:#3E4453}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;
+  margin-right:5px;border:1px solid rgba(20,22,28,.14)}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div class="doc-kicker">Pokemon TCG Watcher &middot; key screen &middot; iOS (Android to follow) &middot; light mode</div>
+  <div class="doc-title">Unmatched queue &amp; match confirmation flow</div>
+  <div class="doc-sub">The cure for the &ldquo;Unmatched&rdquo; bucket. A <b>finite, visibly shrinking operator queue</b>: the
+    matcher resolves what it can automatically, and only genuinely ambiguous products reach a human. Each answer persists
+    as a permanent alias, so the same product is never fixed twice. Deliberately the calmest surface in the app &mdash;
+    brand yellow <code style="font-family:var(--mono);font-size:11px">#FFCB05</code> and red
+    <code style="font-family:var(--mono);font-size:11px">#EE1515</code> appear <b>nowhere</b> in this flow; they belong to
+    NEW and BACK IN STOCK alone. Confirm and reject are distinguished by <b>glyph, shape, fill and words</b>, never by
+    green-vs-red.</div>
+</div>
+
+<div class="stage">
+
+<!-- ==================================================================
+     PANEL 1 — UNMATCHED QUEUE, ENTRY POINT
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Step 1</div>
+    <div class="pt">Unmatched queue &mdash; entry point</div>
+    <div class="pd">Reached deliberately, from the feed&rsquo;s Unmatched bucket or from Settings. Never pushed, never a
+      modal. The count is finite and the progress bar is the argument: this is a list that <b>ends</b>.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="navbar">
+      <div class="backb">&#8249;</div>
+      <div class="nt">
+        <div class="t">Unmatched</div>
+        <div class="s">Optional housekeeping</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <div class="body">
+
+      <!-- provenance: you got here on purpose -->
+      <div class="crumbs">
+        <span class="c">Feed</span>
+        <span class="sep">&#8250;</span>
+        <span class="c">Unmatched bucket</span>
+        <span class="sep">&#8250;</span>
+        <span class="c here">Queue</span>
+      </div>
+
+      <!-- ---- THE METER: finite, shrinking, countable ---- -->
+      <div class="meter">
+        <div class="big">
+          <span class="num">6</span>
+          <span class="lab">products<br>need a set</span>
+        </div>
+
+        <div class="sub"><b>154 of 160</b> products were matched automatically and never appear here.
+          These six are the ones the matcher could not settle on its own.</div>
+
+        <div class="bar"><i style="width:70%"></i></div>
+        <div class="barrow">
+          <span class="l">14 of 20 resolved</span>
+          <span class="r">6 left</span>
+        </div>
+
+        <!-- one tick per item, so "six" is literally countable, not a percentage -->
+        <div class="ticks">
+          <span class="done"></span><span class="done"></span><span class="done"></span>
+          <span class="done"></span><span class="done"></span><span class="done"></span>
+          <span class="done"></span><span class="done"></span><span class="done"></span>
+          <span class="done"></span><span class="done"></span><span class="done"></span>
+          <span class="done"></span><span class="done"></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="trend">Down from <b>20</b> on Monday. Each answer is saved as a permanent alias, so
+          sibling listings resolve themselves &mdash; the queue shrinks faster than it fills.</div>
+
+        <div class="stack">
+          <div class="bigbtn">Review products <span class="cnt">6 left</span></div>
+          <div class="ghostbtn">Not now</div>
+        </div>
+
+        <div class="optin">Entirely optional. Unmatched products stay visible and buyable in the feed
+          either way &mdash; they just can&rsquo;t be filtered by collection yet.</div>
+      </div>
+
+      <div class="seclabel">
+        <span class="sl">Waiting</span>
+        <span class="sr">6 &middot; oldest first</span>
+      </div>
+
+      <div class="qrow">
+        <div class="qwell"><span class="shot q-awful pix"></span></div>
+        <div class="qi">
+          <div class="qt">Pok&eacute;mon TCG Tin Colecion&aacute;vel Mega Evolution</div>
+          <div class="qm">Continente<span class="dd"></span>Seen 3 days</div>
+        </div>
+        <div class="qg">Mega Evolution?</div>
+      </div>
+
+      <div class="qrow">
+        <div class="qwell"><span class="shot q-pillar"></span></div>
+        <div class="qi">
+          <div class="qt">Pokemon Cartas Blister 3 Booster Sortido</div>
+          <div class="qm">Toys R Us<span class="dd"></span>Seen 3 days</div>
+        </div>
+        <div class="qg nil">No guess</div>
+      </div>
+
+      <div class="qrow">
+        <div class="qwell"><span class="shot q-letter"></span></div>
+        <div class="qi">
+          <div class="qt">Pok&eacute;mon Caixa Presente Cartas Colecion&aacute;veis</div>
+          <div class="qm">Continente<span class="dd"></span>Seen 2 days</div>
+        </div>
+        <div class="qg">Pitch Black?</div>
+      </div>
+
+      <div class="qrow">
+        <div class="qwell"><span class="shot q-jpeg band"></span></div>
+        <div class="qi">
+          <div class="qt">Pokemon TCG Baralho de Batalha</div>
+          <div class="qm">Toys R Us<span class="dd"></span>Seen 1 day</div>
+        </div>
+        <div class="qg nil">No guess</div>
+      </div>
+
+      <div class="qrow">
+        <div class="qwell"><span class="shot q-crop"></span></div>
+        <div class="qi">
+          <div class="qt">Pok&eacute;mon Cartas Pack Especial 2026</div>
+          <div class="qm">Continente<span class="dd"></span>Seen 1 day</div>
+        </div>
+        <div class="qg">Chaos Rising?</div>
+      </div>
+
+    </div><!-- /body -->
+
+    <div class="scrim page"></div>
+
+  </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PANEL 2 — THE CONFIRMATION CARD
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Step 2</div>
+    <div class="pt">Confirmation card</div>
+    <div class="pd">One product at a time. Retailer image, the raw title <b>verbatim</b>, the retailer tag, the app&rsquo;s
+      guess, and an honest confidence line. Tick and cross carry equal weight and are readable in greyscale.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="navbar">
+      <div class="backb">&#8249;</div>
+      <div class="nt">
+        <div class="t">Product 1 of 6</div>
+        <div class="s">Unmatched queue</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <div class="body">
+
+      <div class="steps">
+        <i class="now"></i><i></i><i></i><i></i><i></i><i></i>
+        <span class="lbl">5 more after this</span>
+      </div>
+
+      <!-- ---- the product, exactly as the retailer supplied it ---- -->
+      <div class="subject">
+        <!-- HERO WELL: worst-case asset on purpose. A ~90px retailer thumbnail
+             upscaled into a 152px well. Contained, never cropped. The screen
+             must work when the picture tells you nothing. -->
+        <div class="hwell">
+          <span class="shot q-awful pix"></span>
+          <span class="imgnote">Retailer image &middot; 90&thinsp;px</span>
+        </div>
+
+        <div class="rawlab">Retailer title, unedited</div>
+        <div class="rawtitle">Pok&eacute;mon TCG Tin Colecion&aacute;vel Mega Evolution</div>
+
+        <div class="metarow">
+          <span class="rtag"><span class="rd"></span>Continente</span>
+          <span class="mchip">24,99 EUR</span>
+          <span class="mchip">In stock</span>
+        </div>
+
+        <!-- ---- what the app thinks, kept visibly separate from what the retailer said ---- -->
+        <div class="guess">
+          <div class="gl">Our best guess</div>
+          <div class="grow">
+            <div class="setsym">SET<br>SYM</div>
+            <div class="gi">
+              <div class="gn">Mega Evolution</div>
+              <div class="gd">Mega Evolution series &middot; 26 Sep 2025</div>
+            </div>
+          </div>
+
+          <div class="why">
+            <span class="conf"><i class="on"></i><i></i><i></i></span>
+            <span class="wt">Matched on <b>title text</b> only &mdash; no barcode.
+              <b>Low confidence:</b> &ldquo;Mega Evolution&rdquo; is both a series and a set name.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- the question, in plain calm language ---- -->
+      <div class="question">Is this correctly assigned to <span class="set">Mega Evolution</span>?</div>
+
+      <!-- ---- equal-weight controls, differentiated WITHOUT colour ---- -->
+      <div class="choices">
+        <div class="choice yes">
+          <span class="gholder circ">&#10003;</span>
+          <span class="cl">Yes, correct</span>
+          <span class="cs">Save this as the set</span>
+        </div>
+        <div class="choice no">
+          <span class="gholder sq">&#10005;</span>
+          <span class="cl">No, wrong set</span>
+          <span class="cs">Pick the right one</span>
+        </div>
+      </div>
+
+      <div class="skip">Skip for now</div>
+      <div class="skiphint">Goes back to the end of the queue. Nothing is lost and nothing is guessed on your behalf.</div>
+
+    </div><!-- /body -->
+  </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PANEL 3 — REJECTION PATH: SET ASSIGNMENT PICKER
+     Same two-level series > set picker as the feed filter.
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk branch">Step 3 &middot; cross branch</div>
+    <div class="pt">Set assignment picker</div>
+    <div class="pd">The <b>same</b> two-level series&rarr;set picker as the feed filter, in assignment mode. Two changes
+      only: single-select radios instead of checkboxes, and a permanent &ldquo;I don&rsquo;t know&rdquo; escape.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen sheet">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="grabber"></div>
+
+    <div class="sheetbar">
+      <div class="backb">&#8249;</div>
+      <div class="stitle">Assign a set
+        <div class="ssub">161 sets across 12 series &middot; pick one</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <!-- what you are assigning stays on screen, so the list never floats free -->
+    <div class="ctx">
+      <div class="cw"><span class="shot q-awful pix"></span></div>
+      <div class="ci">
+        <div class="cl">Assigning</div>
+        <div class="ct">Pok&eacute;mon TCG Tin Colecion&aacute;vel Mega Evolution</div>
+      </div>
+    </div>
+
+    <div class="slist">
+
+      <!-- search: for someone who already knows the set name -->
+      <div class="searchf">
+        <span class="g-search"><i></i></span>
+        <span class="ph">Search 161 sets</span>
+        <span class="caret"></span>
+      </div>
+
+      <!-- two-level breadcrumb: series chosen, sets shown -->
+      <div class="lvl">
+        <span class="l1">All series</span>
+        <span class="sep">&#8250;</span>
+        <span class="l2">Mega Evolution</span>
+        <span class="cnt">8 sets</span>
+      </div>
+
+      <div class="seclabel">
+        <span class="sl">Sets &middot; newest first</span>
+        <span class="sr">1 selected</span>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">30th Celebration</div>
+          <div class="d">16 Sep 2026</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <div class="setrow sel">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Pitch Black <span class="tagnow">Chosen</span></div>
+          <div class="d">17 Jul 2026</div>
+        </div>
+        <div class="radio on"><i></i></div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Chaos Rising</div>
+          <div class="d">22 May 2026</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Perfect Order</div>
+          <div class="d">27 Mar 2026</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Ascended Heroes</div>
+          <div class="d">30 Jan 2026</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <div class="setrow">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Phantasmal Flames</div>
+          <div class="d">14 Nov 2025</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <!-- the rejected guess is shown struck through, not hidden: the operator
+           can see their own correction landing -->
+      <div class="setrow rejected">
+        <div class="setsym">SET<br>SYM</div>
+        <div class="setinfo">
+          <div class="n">Mega Evolution <span class="wasguess">Rejected guess</span></div>
+          <div class="d">26 Sep 2025</div>
+        </div>
+        <div class="radio"><i></i></div>
+      </div>
+
+      <!-- the other 11 series are one tap back up the tree -->
+      <div class="seclabel">
+        <span class="sl">Or another series</span>
+        <span class="sr">11 more</span>
+      </div>
+
+      <div class="srow">
+        <div class="scode">tcgp</div>
+        <div class="sname">
+          <div class="n">Pokemon TCG Pocket</div>
+          <div class="t">Digital-origin sets</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">sv</div>
+        <div class="sname">
+          <div class="n">Scarlet &amp; Violet</div>
+          <div class="t">2023&ndash;2025</div>
+        </div>
+        <div class="scount">14<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+      <div class="srow">
+        <div class="scode">swsh</div>
+        <div class="sname">
+          <div class="n">Sword &amp; Shield</div>
+          <div class="t">2020&ndash;2022</div>
+        </div>
+        <div class="scount">21<span>sets</span></div>
+        <div class="chev">&#8250;</div>
+      </div>
+
+    </div>
+
+    <div class="scrim"></div>
+
+    <div class="actionbar">
+      <!-- honest escape: never trapped, and saying so costs nothing -->
+      <div class="escbtn">I don&rsquo;t know<small>Leave unmatched</small></div>
+      <div class="applybtn">Assign to Pitch Black</div>
+    </div>
+
+  </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PANEL 4 — RESOLUTION CONFIRMATION
+     ================================================================== -->
+<div class="panel">
+  <div class="plabel">
+    <div class="pk">Step 4</div>
+    <div class="pt">Resolution &mdash; saved, advance</div>
+    <div class="pd">Brief and understated. States what was persisted, shows the count going down, and moves straight to
+      the next item. No celebration, no confetti, no colour event. Shown here on the <b>tick</b> branch; the cross branch
+      lands on an identical card naming the set the operator picked.</div>
+  </div>
+
+  <div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">
+        <span class="bars"><i></i><i></i><i></i><i></i></span>
+        <span class="wifi"></span>
+        <span class="batt"><i></i></span>
+      </span>
+    </div>
+
+    <div class="navbar">
+      <div class="backb">&#8249;</div>
+      <div class="nt">
+        <div class="t">Product 2 of 6</div>
+        <div class="s">Unmatched queue</div>
+      </div>
+      <div class="closeb">&#10005;</div>
+    </div>
+
+    <!-- ---- what was saved, and the rule it created ---- -->
+    <div class="saved">
+      <div class="savedhead">
+        <span class="savedmark">&#10003;</span>
+        <div>
+          <div class="st">Saved</div>
+          <div class="ss">Permanent alias created</div>
+        </div>
+      </div>
+
+      <div class="rule">
+        <span class="k">The rule you just made</span>
+        Future listings matching this title go straight to <b>Mega Evolution</b> &mdash;
+        at every retailer, without asking again.
+        <div class="alias">
+          <span class="frag">&hellip;tin colecionavel mega evolution</span>
+          <span class="arr">&rarr;</span>
+          <span class="dst">set: me01</span>
+        </div>
+      </div>
+
+      <div class="undo">
+        <span class="ut">Wrong? The alias can be edited or removed in Settings &rsaquo; Matching at any time.</span>
+        <span class="ub">Undo</span>
+      </div>
+    </div>
+
+    <!-- ---- the count, decremented in front of you ---- -->
+    <div class="dec">
+      <div class="decrow">
+        <span class="decfrom">6</span>
+        <span class="decarr">&rarr;</span>
+        <span class="decto">5</span>
+        <span class="declab">products still need a set<br>
+          <span style="font-weight:600;color:#8A90A0;font-size:10.5px">15 of 20 resolved</span></span>
+      </div>
+      <div class="bar" style="margin-top:12px"><i style="width:75%"></i></div>
+    </div>
+
+    <!-- ---- immediate advance: the next item is already here ---- -->
+    <div class="nextlab">
+      <span class="nl">Next up</span>
+      <span class="nr">2 of 6</span>
+    </div>
+
+    <div class="nextcard">
+      <div class="nwell"><span class="shot q-pillar"></span></div>
+      <div class="nt">Pokemon Cartas Blister 3 Booster Sortido</div>
+      <div class="nq">No guess available &mdash; <span>which set is this?</span></div>
+    </div>
+
+    <div class="donerow">
+      <div class="donebtn">Done for now</div>
+    </div>
+
+  </div>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<!-- ==================================================================
+     ANNOTATION — THE GOVERNING RULES
+     ================================================================== -->
+<div class="annot">
+  <h2>The rules that govern this surface</h2>
+  <p class="lede">Three of these are settled decisions carried from <code>.memlog.md</code>. The fourth is an open
+    question that this mock takes a v1 position on rather than pretending to answer.</p>
+
+  <div class="arow">
+
+    <div class="acol">
+      <div class="ak rule">Rule &middot; no busywork</div>
+      <h3>Confidently-matched products never appear here</h3>
+      <p>Anything resolved on the first pass &mdash; by <b>EAN/GTIN</b> or by strict title normalisation &mdash; goes
+        straight into its collection and is <b>never</b> shown for confirmation. Panel 1 says so out loud:
+        <b>154 of 160 matched automatically</b>.</p>
+      <p>Only genuinely ambiguous listings enter the queue. If this screen ever shows things the matcher already knew,
+        the operator stops trusting it and stops using it &mdash; and the alias table stops growing.</p>
+    </div>
+
+    <div class="acol">
+      <div class="ak rule">Rule &middot; never interrupts</div>
+      <h3>This queue must never block the alert-to-buy path</h3>
+      <p>It is <b>not</b> a modal, <b>not</b> an onboarding gate, <b>not</b> a badge that nags, and it never appears
+        over a live restock. It is reached on purpose &mdash; from the feed&rsquo;s Unmatched bucket or from Settings
+        &mdash; and it is dismissible at every single step: close on all four screens, &ldquo;Not now&rdquo;,
+        &ldquo;Skip for now&rdquo;, &ldquo;I don&rsquo;t know&rdquo;, &ldquo;Done for now&rdquo;.</p>
+      <p>Unmatched products stay <b>visible and buyable</b> in the feed regardless. The only thing an unresolved product
+        loses is the ability to be reached by a collection filter.</p>
+    </div>
+
+    <div class="acol">
+      <div class="ak open">Open &middot; v1 position</div>
+      <h3>v1 restricts confirmation to the operator only</h3>
+      <p>A wrong crowd answer corrupts the <b>alias table</b>, and the alias table is shared: one bad entry mis-files
+        every future listing that matches the same title fragment, for everyone.</p>
+      <p>So v1 is <b>operator-only</b>. Opening this to all users needs a trust or consensus model &mdash; multiple
+        agreeing answers, weighting by history, or a review step &mdash; and that is explicitly <b>deferred</b>, not
+        designed here.</p>
+    </div>
+
+    <div class="acol">
+      <div class="ak rule">Rule &middot; calm palette</div>
+      <h3>No brand yellow, no red, no green</h3>
+      <p><code>#FFCB05</code> and
+        <code>#EE1515</code> are reserved <b>exclusively</b> for NEW
+        and BACK IN STOCK. Housekeeping is not an alert, so neither hue appears anywhere in these four screens. The
+        stock-green <code>#12A150</code> is absent too.</p>
+      <p>Confirm and reject are separated on <b>four non-colour channels</b>: glyph (&#10003; vs &#10005;), shape of the
+        glyph holder (circle vs rounded square), fill (solid near-black vs white with a 2&nbsp;px rule), and an explicit
+        text label. Print this page in greyscale and nothing is lost.</p>
+    </div>
+
+  </div>
+
+  <div class="footnote">
+    <h3>Carried forward unchanged &middot; and the two judgement calls made here</h3>
+    <p><b>Carried over verbatim:</b> device frame, status bar, sheet chrome, grabber, back/close circles, search field,
+      series and set rows, set-symbol dashed slots, action bar, the colourless retailer tag, and the image-well
+      containment rule (fixed box, neutral fill, asset contained never cropped). Palette is
+      <code>#14161C</code> / <code>#FFFFFF</code> / <code>#EDF0F7</code> / <code>#F7F8FC</code> /
+      <code>#3E4453</code> / <code>#A8AEBD</code> only.</p>
+    <p><b>Retailer imagery:</b> every well is CSS-only and deliberately inconsistent. The hero in Panel 2 is on purpose
+      the <b>worst</b> asset in the set &mdash; a ~90&nbsp;px thumbnail upscaled into a 152&nbsp;px well, blurred and
+      macro-blocked, labelled honestly as such. The decision has to be makeable from the <b>title</b> when the picture is
+      useless, which is why the raw title is set at 16.5&nbsp;px/800 and the image is not.</p>
+    <p><b>Judgement call 1 &mdash; the rejected guess is shown, not hidden.</b> In Panel 3 the set the operator just
+      rejected stays in the list, struck through and tagged &ldquo;Rejected guess&rdquo;. It would have been simpler to
+      remove it, but leaving it lets the operator see their correction land and recover instantly from a mis-tap.</p>
+    <p><b>Judgement call 2 &mdash; Panel 4 shows the tick branch.</b> The specified copy (&ldquo;straight to Mega
+      Evolution&rdquo;) is the <b>confirm</b> outcome, so Panel 4 resolves the product the operator approved in Panel 2.
+      The reject branch produces a byte-identical card naming the set chosen in Panel 3. One screen serves both
+      outcomes &mdash; the flow does not fork at the end, only in the middle.</p>
+  </div>
+</div>
+
+</body>
+</html>

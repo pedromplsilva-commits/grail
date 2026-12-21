@@ -1,0 +1,23 @@
+{
+  "note": "Romanised Japanese set names. TCGdex has none in any locale (its `ja` sets carry Japanese script under a separate ID space), so this table is hand-maintained. It is the first half of EXPERIENCE.md Q15 and it rots at roughly six new Japanese sets per year.",
+  "why-no-ids": "`name` still drives matching by name alone, and that has not changed: a name-only entry can only ever WITHHOLD a wrong English match, never assert a wrong Japanese one. Aliases are permanent and have no migration path, so matching still never keys on `setId`.",
+  "why-set-ids-now": "`setId` was added 2026-10-01 for DISPLAY only — it is what lets the feed show `Abyss Eye` above `アビスアイ`. It is a different and far safer claim than the matching one: it says `this TCGdex JA set is written this way in Latin script`, verified against the set's own Japanese name and release date, and a wrong entry mislabels a section rather than mis-filing a product. `src/matching/` must not read this field.",
+  "why-en-set-ids": "`enSetId` was added 2026-10-06 and names the ENGLISH set this Japanese set fed into, so the feed can show `≈ Pitch Black` under `Abyss Eye`. It is an approximation and the UI must always render it behind a `≈`: the relationship is many-to-one (M1L and M1S both became me01, the way SV1S and SV1V both became sv01), Japanese sets are routinely split and reprinted across several English sets, and a few have no English counterpart at all — those carry no `enSetId` and the line is simply not drawn. Display only, like `setId`: `src/matching/` must not read this field either, and nothing may fold a Japanese product into an English collection on the strength of it (operator decision 2026-10-06 — Japanese sets keep their own collection).",
+  "source": "Names observed in continente.pt product titles, 2026-09-29 spike. Set ids reconciled against src/reference/tcgdex-ja.json, 2026-10-01. English counterparts added 2026-10-06.",
+  "en-source": "No public dataset publishes a JP→EN set mapping — TCGdex keeps the two in disjoint id namespaces with no link field, and pokemontcg.io has no Japanese sets at all (checked 2026-10-06). Limitless TCG does carry a per-card `Int. Prints` link, but it has no API and no licence covering a scrape, so nothing here was taken from it. These twelve rows are hand-authored and each was checked against the Japanese set's release date and series in tcgdex-ja.json plus the English set's in tcgdex-en.json; M3, M4 and M5 were additionally confirmed against published set announcements. Twelve rows is not a coincidence — it is exactly the set of Japanese sets the crawler has actually seen. Add a row when a new one appears rather than pre-filling the table.",
+  "en-caveat": "The Japanese → English cadence is roughly eight to ten weeks, which makes release dates a good sanity check but a bad inference rule on its own: me02.5 Ascended Heroes and sv08.5 Prismatic Evolutions are English-only compilations with no single Japanese parent, and sv04.5 Paldean Fates inverts the usual direction. Do not extend this table by date arithmetic.",
+  "sets": [
+    { "name": "Ancient Roar", "setId": "SV4K", "ja": "古代の咆哮", "enSetId": "sv04" },
+    { "name": "Abyss Eye", "setId": "M5", "ja": "アビスアイ", "enSetId": "me05" },
+    { "name": "Battle Partners", "setId": "SV9", "ja": "バトルパートナーズ", "enSetId": "sv09" },
+    { "name": "Cyber Judge", "setId": "SV5M", "ja": "サイバージャッジ", "enSetId": "sv05" },
+    { "name": "Glory of Team Rocket", "setId": "SV10", "ja": "ロケット団の栄光", "enSetId": "sv10" },
+    { "name": "Mega Brave", "setId": "M1L", "ja": "メガブレイブ", "enSetId": "me01" },
+    { "name": "Mega Symphonia", "setId": "M1S", "ja": "メガシンフォニア", "enSetId": "me01" },
+    { "name": "Night Wanderer", "setId": "SV6a", "ja": "ナイトワンダラー", "enSetId": "sv06.5" },
+    { "name": "Nihil Zero", "setId": "M3", "ja": "ムニキスゼロ", "enSetId": "me03" },
+    { "name": "Ninja Spinner", "setId": "M4", "ja": "ニンジャスピナー", "enSetId": "me04" },
+    { "name": "Raging Surf", "setId": "SV3a", "ja": "レイジングサーフ", "enSetId": "sv04" },
+    { "name": "Stellar Miracle", "setId": "SV7", "ja": "ステラミラクル", "enSetId": "sv07" }
+  ]
+}
