@@ -2,39 +2,94 @@
  * The card centering checker, embedded whole.
  *
  * This is the one deliberate exception to "nothing here is a WebView" (see `mobile/README.md`).
- * The checker (vendored at `assets/centering-checker/`, source in the project's own
- * `centering-checker/`) is a complete, self-contained measuring tool — straightening, border
- * detection, PSA/BGS/SGC/CGC/TAG/ACE/Edge grading — with its own UI already built and tested.
- * Reimplementing it as native screens was explicitly declined in favour of shipping the real thing
- * now; see the session that added this screen for the trade-off.
+ * The checker is vendored verbatim from the `card-centering` project (source mirrored at the
+ * project's own `centering-checker/`, which is the thing to diff against upstream when refreshing
+ * this) — straightening, border detection, AI grading, card ID, the lot. Reimplementing it as
+ * native screens was explicitly declined in favour of shipping the real thing.
  *
- * `bundle.html` is `index.html` with `centering-core.js` inlined, generated once (see the comment
- * at its own top) so the WebView loads a single file with no relative-path dependency.
+ * **Served from the filesystem, not a single inlined HTML string.** The upstream page now loads
+ * `centering-core.js` through both a `<script src>` tag *and* a runtime `fetch()` (to build a
+ * background Web Worker), and fetches an image (`damage-ref.jpg`) for its AI-review reference
+ * sheet. Those only resolve against a real relative path, so this screen copies the vendored
+ * `index.html` and `centering-core.js` (shipped as `centering-core.bin` — see `metro.config.js` for
+ * why) into one directory on-device, under their real names, and points the WebView at that
+ * directory's `index.html` over `file://`. That also means any future relative asset upstream adds
+ * works without this screen changing, which a single concatenated HTML string could not promise.
  *
- * **Known gap: live camera scanning.** The page's "Scan with camera" button uses `getUserMedia`,
- * which iOS's WKWebView does not support inside an app (only in Safari itself) — so on iOS this
- * will not open a live camera view. Upload / paste / drop all work unchanged: take the photo in the
- * Camera app, then use the checker's own upload button to pick it from the photo library. This has
- * not been tried on Android, where WebView camera support depends on permission wiring this screen
- * does not yet add.
+ * The upstream code already anticipates exactly this kind of embedding: `anaWorker()` checks
+ * `location.protocol==='file:'` and skips the background-worker setup when true, falling back to
+ * measuring on the main thread. Nothing is lost — the UI just doesn't get the "never freezes"
+ * optimization in this embedding, where it wouldn't apply anyway.
+ *
+ * **One patch over the vendored copy**: the single `fetch('damage-ref.jpg')` call (for the AI
+ * review reference sheet) has no `file:`-protocol guard upstream, and `fetch()` to a local file is
+ * genuinely unreliable across WebView engines/versions in a way plain resource tags are not. The
+ * bundled `index.html` has that one call rewritten to fetch an embedded `data:` URI instead of the
+ * relative path — everything else is byte-identical to upstream. Diff against `centering-checker/`
+ * at the project root (the unpatched mirror) to see exactly that one change.
+ *
+ * **Known gap: live camera scanning.** iOS's WKWebView does not support `getUserMedia` at all
+ * inside an app (only Safari itself does), so "Scan with camera" won't open a live view there.
+ * Upload / paste / drop all work unchanged. Not yet verified on Android, where WebView camera
+ * support depends on permission wiring this screen does not add.
  */
 
-import { WebView } from 'react-native-webview';
+import { Asset } from 'expo-asset';
+import { Directory, File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
 
 import { color, space, type, MIN_TAP } from '../theme';
+
+async function prepareCheckerDir(): Promise<string> {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const htmlAsset = Asset.fromModule(require('../../assets/centering-checker/index.html'));
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const coreAsset = Asset.fromModule(require('../../assets/centering-checker/centering-core.bin'));
+  await Promise.all([htmlAsset.downloadAsync(), coreAsset.downloadAsync()]);
+  if (!htmlAsset.localUri || !coreAsset.localUri) {
+    throw new Error('Could not resolve the bundled centering checker files');
+  }
+
+  const dir = new Directory(Paths.cache, 'centering-checker');
+  dir.create({ idempotent: true });
+
+  // Re-copied on every visit rather than cached: two small files, and it guarantees the served
+  // copy always matches whatever this build of the app actually shipped — no stale-copy state.
+  await new File(htmlAsset.localUri).copy(new File(dir, 'index.html'), { overwrite: true });
+  await new File(coreAsset.localUri).copy(new File(dir, 'centering-core.js'), { overwrite: true });
+
+  return new File(dir, 'index.html').uri;
+}
 
 export default function CenteringScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [uri, setUri] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    prepareCheckerDir()
+      .then((u) => {
+        if (!cancelled) setUri(u);
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load the checker');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <View style={s.root}>
       <View style={[s.bar, { paddingTop: insets.top + space[2] }]}>
         <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/watcher'))}
           style={s.backBtn}
           accessibilityRole="button"
           accessibilityLabel="Back"
@@ -44,15 +99,26 @@ export default function CenteringScreen() {
         <Text style={s.barTitle}>Centering checker</Text>
       </View>
 
-      <WebView
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        source={require('../../assets/centering-checker/bundle.html')}
-        style={s.flex}
-        originWhitelist={['*']}
-        allowFileAccess
-        allowsInlineMediaPlayback
-        mediaPlaybackRequiresUserAction={false}
-      />
+      {error ? (
+        <View style={s.center}>
+          <Text style={s.errorText}>{error}</Text>
+        </View>
+      ) : uri ? (
+        <WebView
+          source={{ uri }}
+          style={s.flex}
+          originWhitelist={['*']}
+          allowFileAccess
+          allowFileAccessFromFileURLs
+          allowUniversalAccessFromFileURLs
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+        />
+      ) : (
+        <View style={s.center}>
+          <ActivityIndicator />
+        </View>
+      )}
     </View>
   );
 }
@@ -60,6 +126,8 @@ export default function CenteringScreen() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.page },
   flex: { flex: 1 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[5] },
+  errorText: { ...type.statusNote, color: color.textBody, textAlign: 'center' },
 
   bar: {
     flexDirection: 'row',

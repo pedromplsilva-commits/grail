@@ -108,7 +108,7 @@ export default function ProductScreen() {
           // A notification deep-links straight here, so there is often no history behind this
           // screen — `back()` alone would leave the user stuck on the one screen the alert opened.
           // Falling through to the feed keeps the control honest in both arrivals.
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/watcher'))}
           style={s.backBtn}
           accessibilityRole="button"
           accessibilityLabel="Back to feed"

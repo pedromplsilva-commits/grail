@@ -1,16 +1,23 @@
 /**
- * Navigation is a plain stack: Feed at the root, with product detail, preferences, centering and
- * portfolio pushed on top.
+ * Navigation is a plain stack. `index` is the launcher — the app's one fork between its two halves,
+ * Watcher and Centering — with everything else pushed on top of whichever half was picked.
  *
- * There is no tab bar. The four-item pill nav in the mocks was removed on 2026-09-30; collection
- * filtering is reached from the chip strip in the feed header, and preferences from the profile
- * button in the app bar. Watch list and the operator match-confirmation queue currently have no
- * route — noted in EXPERIENCE.md rather than given an invented home here.
+ * The feed used to be the root; it moved to `watcher` when the launcher was added, so every
+ * `router.replace('/watcher')` fallback below is "back to the feed", not "back to the launcher". A
+ * notification still encodes the feed as the bare sentinel `'/'` (see `productRoute` below) — that
+ * is a wire-format detail the server knows nothing about app-side routing, so the mapping from `'/'`
+ * to wherever the feed actually lives stays entirely on this side.
+ *
+ * There is no tab bar inside the watcher half. The four-item pill nav in the mocks was removed on
+ * 2026-09-30; collection filtering is reached from the chip strip in the feed header, and
+ * preferences from the profile button in the app bar. Watch list and the operator
+ * match-confirmation queue currently have no route — noted in EXPERIENCE.md rather than given an
+ * invented home here.
  *
  * `centering` and `portfolio` are a later, separate addition — a card-grading tool bolted onto the
- * watcher, reached from a menu button next to the profile button (see `index.tsx`'s `MenuSheet`).
- * Neither is covered by DESIGN.md/EXPERIENCE.md, which is why they don't try to match a spine that
- * says nothing about them.
+ * watcher, reachable both from the launcher and from a menu button next to the profile button
+ * inside the watcher (see `watcher.tsx`'s `MenuSheet`). Neither is covered by DESIGN.md/EXPERIENCE.md,
+ * which is why they don't try to match a spine that says nothing about them.
  *
  * This file also owns what a notification does, because both halves of that — how it behaves while
  * the app is open, and where a tap lands — have to be set before any screen mounts.
@@ -56,7 +63,7 @@ if (PUSH) {
  * only ever land on the in-app product screen, where the stock claim is qualified by when we
  * last looked.
  */
-type TapRoute = { pathname: '/product/[key]'; params: { key: string } } | { pathname: '/' };
+type TapRoute = { pathname: '/product/[key]'; params: { key: string } } | { pathname: '/watcher' };
 
 function productRoute(data: unknown): TapRoute | null {
   const link = (data as { deepLink?: unknown } | null)?.deepLink;
@@ -65,7 +72,9 @@ function productRoute(data: unknown): TapRoute | null {
   // single box to open, so it says so rather than picking one — and without this case it fell
   // through to `null`, which does not mean "go to the feed", it means *stay wherever you were*.
   // Tapping "10 new at Continente" would have left you on whichever product you last looked at.
-  if (link === '/') return { pathname: '/' };
+  // The server still sends the bare sentinel '/' for this — it predates the launcher and the server
+  // has no reason to know the feed moved, so the '/watcher' translation happens only here.
+  if (link === '/') return { pathname: '/watcher' };
   const segment = /^\/product\/([^/]+)$/.exec(link)?.[1];
   return segment ? { pathname: '/product/[key]', params: { key: decodeURIComponent(segment) } } : null;
 }
@@ -125,6 +134,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="watcher" />
         <Stack.Screen name="product/[key]" />
         <Stack.Screen name="preferences" options={{ presentation: 'modal' }} />
         <Stack.Screen name="centering" />

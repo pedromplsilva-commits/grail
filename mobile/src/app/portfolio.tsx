@@ -51,7 +51,7 @@ export default function PortfolioScreen() {
     <View style={s.root}>
       <View style={[s.bar, { paddingTop: insets.top + space[2] }]}>
         <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/watcher'))}
           style={s.backBtn}
           accessibilityRole="button"
           accessibilityLabel="Back"

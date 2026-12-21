@@ -39,7 +39,8 @@
         {
           "color": "#FFCB05"
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
