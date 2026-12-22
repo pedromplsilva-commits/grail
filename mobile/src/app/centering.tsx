@@ -38,11 +38,25 @@ import { Asset } from 'expo-asset';
 import { Directory, File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 import { color, space, type, MIN_TAP } from '../theme';
+
+/**
+ * `expo-file-system`'s `File`/`Directory` are unimplemented stubs on web (they exist only to
+ * `console.warn`), so the copy-to-a-real-directory trick native needs cannot run there at all —
+ * and doesn't need to: a real website origin has none of `file://`'s restrictions, so the checker's
+ * own relative `<script src>` and `fetch()` calls work unmodified against plain static files.
+ * `public/centering-checker/` (copied verbatim into the web export by Expo's own `public/`
+ * convention) is exactly that — the same vendored pair, under their real names, no `.bin` rename
+ * needed since this path never goes through Metro's asset pipeline.
+ */
+async function checkerUri(): Promise<string> {
+  if (Platform.OS === 'web') return '/centering-checker/index.html';
+  return prepareCheckerDir();
+}
 
 async function prepareCheckerDir(): Promise<string> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -73,7 +87,7 @@ export default function CenteringScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    prepareCheckerDir()
+    checkerUri()
       .then((u) => {
         if (!cancelled) setUri(u);
       })
